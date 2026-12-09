@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة التحكم الموحدة - إدارة الأكواد والمدرسين</title>
+    <link href="https://googleapis.com" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --text: #0f172a;
+            --muted: #64748b;
+            --border: #e2e8f0;
+            --success: #10b981;
+            --success-dark: #059669;
+            --danger: #ef4444;
+        }
+        * { box-sizing: border-box; font-family: 'Cairo', sans-serif; margin: 0; padding: 0; }
+        body { background-color: var(--bg); color: var(--text); padding: 16px; }
+        .container { max-width: 1100px; margin: 0 auto; }
+        .header {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            padding: 24px;
+            border-radius: 16px;
+            margin-bottom: 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            box-shadow: 0 10px 15px -3px rgba(37, 99, 235, 0.2);
+        }
+        .header h1 { font-size: 1.5rem; font-weight: 800; }
+        .header p { font-size: 0.9rem; opacity: 0.9; }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        .stat-card {
+            background: var(--card);
+            padding: 20px;
+            border-radius: 14px;
+            border: 1px solid var(--border);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+        }
+        .stat-card h3 { font-size: 0.9rem; color: var(--muted); margin-bottom: 8px; }
+        .stat-card .value { font-size: 1.8rem; font-weight: 800; color: var(--primary); }
+        .panel {
+            background: var(--card);
+            padding: 24px;
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            margin-bottom: 24px;
+        }
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 16px;
+            border-bottom: 2px solid var(--bg);
+            padding-bottom: 12px;
+        }
+        .panel-title { font-size: 1.15rem; font-weight: 700; }
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 14px;
+            align-items: end;
+        }
+        .input-group label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 6px; color: var(--muted); }
+        .input-group input {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            font-size: 0.95rem;
+            outline: none;
+            transition: 0.2s;
+        }
+        .input-group input:focus { border-color: var(--primary); }
+        .btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 11px 20px;
+            border-radius: 10px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s;
+            width: 100%;
+        }
+        .btn:hover { background: var(--primary-dark); }
+        .btn-csv {
+            background: var(--success);
+            color: white;
+            padding: 8px 16px;
+            font-size: 0.9rem;
+            width: auto;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .btn-csv:hover { background: var(--success-dark); }
+        .btn-copy { background: #e2e8f0; color: var(--text); padding: 5px 10px; font-size: 0.8rem; width: auto; }
+        .btn-delete { background: #fee2e2; color: var(--danger); padding: 5px 10px; font-size: 0.8rem; width: auto; }
+        .table-responsive { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; text-align: right; }
+        th, td { padding: 12px 14px; border-bottom: 1px solid var(--border); font-size: 0.9rem; }
+        th { background-color: var(--bg); font-weight: 700; color: var(--muted); }
+        .code-badge {
+            background: #eff6ff;
+            color: var(--primary);
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-family: monospace;
+            font-weight: 700;
+            font-size: 0.95rem;
+            letter-spacing: 1px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <div>
+            <h1>لوحة التحكم الموحدة (Code12)</h1>
+            <p>إدارة المدرسين وتوليد أكواد التفعيل الفورية</p>
+        </div>
+        <div id="clock" style="font-weight: 700; font-size: 0.95rem;"></div>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <h3>إجمالي الأكواد المُنشأة</h3>
+            <div class="value" id="totalCodes">0</div>
+        </div>
+        <div class="stat-card">
+            <h3>المدرسين النشطين</h3>
+            <div class="value" id="totalTeachers">0</div>
+        </div>
+        <div class="stat-card">
+            <h3>حالة النظام</h3>
+            <div class="value" style="color: var(--success); font-size: 1.3rem;">متصل وجاهز ●</div>
+        </div>
+    </div>
+
+    <div class="panel">
+        <div class="panel-header">
+            <div class="panel-title">توليد كود تفعيل جديد</div>
+        </div>
+        <div class="form-grid">
+            <div class="input-group">
+                <label>اسم المدرس / الجهة</label>
+                <input type="text" id="teacherName" placeholder="مثال: أ. محمد علي">
+            </div>
+            <div class="input-group">
+                <label>المادة / القسم</label>
+                <input type="text" id="subjectName" placeholder="مثال: الفيزياء - السادس العلمي">
+            </div>
+            <div class="input-group">
+                <label>عدد الأكواد المطلوبة</label>
+                <input type="number" id="codeCount" value="1" min="1" max="50">
+            </div>
+            <div class="input-group">
+                <button class="btn" onclick="generateCodes()">+ توليد وحفظ الأكواد</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="panel">
+        <div class="panel-header">
+            <div class="panel-title">سجل الأكواد المُنشأة</div>
+            <button class="btn btn-csv" onclick="exportToCSV()">📥 تصدير إلى Excel (CSV)</button>
+        </div>
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th>الكود</th>
+                        <th>المدرس</th>
+                        <th>المادة / القسم</th>
+                        <th>تاريخ الإنشاء</th>
+                        <th>إجراءات</th>
+                    </tr>
+                </thead>
+                <tbody id="codesTableBody"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+    let codesList = JSON.parse(localStorage.getItem('code12_data')) || [];
+
+    function updateClock() {
+        const now = new Date();
+        document.getElementById('clock').innerText = now.toLocaleDateString('ar-IQ', { weekday: 'long', year: 'numeric', month: 'short', day: 'numeric' });
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    function createRandomCode() {
+        const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        let code = 'C12-';
+        for (let i = 0; i < 6; i++) {
+            code += chars.charAt(Math.floor(Math.random() * chars.length));
+        }
+        return code;
+    }
+
+    function generateCodes() {
+        const teacher = document.getElementById('teacherName').value.trim();
+        const subject = document.getElementById('subjectName').value.trim();
+        const count = parseInt(document.getElementById('codeCount').value) || 1;
+
+        if (!teacher || !subject) {
+            alert('يرجى إدخال اسم المدرس والمادة أولاً');
+            return;
+        }
+
+        const date = new Date().toLocaleDateString('ar-IQ');
+        for (let i = 0; i < count; i++) {
+            codesList.unshift({
+                id: Date.now() + i,
+                code: createRandomCode(),
+                teacher: teacher,
+                subject: subject,
+                date: date
+            });
+        }
+
+        saveAndRender();
+        document.getElementById('teacherName').value = '';
+        document.getElementById('subjectName').value = '';
+    }
+
+    function copyCode(code) {
+        navigator.clipboard.writeText(code);
+        alert('تم نسخ الكود: ' + code);
+    }
+
+    function deleteCode(id) {
+        codesList = codesList.filter(item => item.id !== id);
+        saveAndRender();
+    }
+
+    function exportToCSV() {
+        if (codesList.length === 0) {
+            alert('لا توجد أكواد لتصديرها حالياً!');
+            return;
+        }
+
+        let csvContent = "\uFEFF";
+        csvContent += "الكود,المدرس,المادة / القسم,تاريخ الإنشاء\n";
+
+        codesList.forEach(item => {
+            const row = [
+                '"' + item.code + '"',
+                '"' + item.teacher.replace(/"/g, '""') + '"',
+                '"' + item.subject.replace(/"/g, '""') + '"',
+                '"' + item.date + '"'
+            ].join(",");
+            csvContent += row + "\n";
+        });
+
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.setAttribute("href", url);
+        link.setAttribute("download", "code12_export_" + new Date().toISOString().slice(0,10) + ".csv");
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    }
+
+    function saveAndRender() {
+        localStorage.setItem('code12_data', JSON.stringify(codesList));
+        const tbody = document.getElementById('codesTableBody');
+        tbody.innerHTML = '';
+        const uniqueTeachers = new Set();
+
+        codesList.forEach(item => {
+            uniqueTeachers.add(item.teacher);
+            tbody.innerHTML += '<tr>' +
+                '<td><span class="code-badge">' + item.code + '</span></td>' +
+                '<td><strong>' + item.teacher + '</strong></td>' +
+                '<td>' + item.subject + '</td>' +
+                '<td>' + item.date + '</td>' +
+                '<td>' +
+                    '<button class="btn btn-copy" onclick="copyCode(\'' + item.code + '\')">نسخ</button> ' +
+                    '<button class="btn btn-delete" onclick="deleteCode(' + item.id + ')">حذف</button>' +
+                '</td>' +
+            '</tr>';
+        });
+
+        document.getElementById('totalCodes').innerText = codesList.length;
+        document.getElementById('totalTeachers').innerText = uniqueTeachers.size;
+    }
+
+    saveAndRender();
+</script>
+
+</body>
+</html>
