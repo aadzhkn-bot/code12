@@ -3,311 +3,259 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>لوحة التحكم الموحدة - إدارة الأكواد والمدرسين</title>
+    <title>لوحة التحكم الموحدة - Code 12</title>
     <link href="https://googleapis.com" rel="stylesheet">
     <style>
         :root {
-            --primary: #2563eb;
-            --primary-dark: #1d4ed8;
-            --bg: #f8fafc;
-            --card: #ffffff;
-            --text: #0f172a;
-            --muted: #64748b;
-            --border: #e2e8f0;
-            --success: #10b981;
-            --success-dark: #059669;
-            --danger: #ef4444;
+            --primary: #2563eb; --primary-dark: #1d4ed8; --bg: #f8fafc;
+            --card: #ffffff; --text: #0f172a; --muted: #64748b;
+            --border: #e2e8f0; --success: #10b981; --danger: #ef4444; --warning: #f59e0b;
         }
         * { box-sizing: border-box; font-family: 'Cairo', sans-serif; margin: 0; padding: 0; }
-        body { background-color: var(--bg); color: var(--text); padding: 16px; }
+        body { background-color: var(--bg); color: var(--text); padding: 14px; }
         .container { max-width: 1100px; margin: 0 auto; }
         .header {
             background: linear-gradient(135deg, var(--primary), var(--primary-dark));
-            color: white;
-            padding: 24px;
-            border-radius: 16px;
-            margin-bottom: 24px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 12px;
-            box-shadow: 0 10px 15px -3px rgba(37, 99, 235, 0.2);
+            color: white; padding: 20px; border-radius: 16px; margin-bottom: 20px;
+            display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
         }
-        .header h1 { font-size: 1.5rem; font-weight: 800; }
-        .header p { font-size: 0.9rem; opacity: 0.9; }
-        .stats-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-            gap: 16px;
-            margin-bottom: 24px;
-        }
-        .stat-card {
-            background: var(--card);
-            padding: 20px;
-            border-radius: 14px;
-            border: 1px solid var(--border);
-            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
-        }
-        .stat-card h3 { font-size: 0.9rem; color: var(--muted); margin-bottom: 8px; }
-        .stat-card .value { font-size: 1.8rem; font-weight: 800; color: var(--primary); }
+        .header h1 { font-size: 1.4rem; font-weight: 800; }
         .panel {
-            background: var(--card);
-            padding: 24px;
-            border-radius: 16px;
-            border: 1px solid var(--border);
-            margin-bottom: 24px;
+            background: var(--card); padding: 20px; border-radius: 16px;
+            border: 1px solid var(--border); margin-bottom: 20px;
         }
         .panel-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 10px;
-            margin-bottom: 16px;
-            border-bottom: 2px solid var(--bg);
-            padding-bottom: 12px;
+            display: flex; justify-content: space-between; align-items: center;
+            flex-wrap: wrap; gap: 10px; margin-bottom: 14px; border-bottom: 2px solid var(--bg); padding-bottom: 10px;
         }
-        .panel-title { font-size: 1.15rem; font-weight: 700; }
-        .form-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 14px;
-            align-items: end;
+        .panel-title { font-size: 1.1rem; font-weight: 700; }
+        .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; align-items: end; }
+        .input-group label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 5px; color: var(--muted); }
+        .input-group input, .input-group select {
+            width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 10px; font-size: 0.9rem; outline: none;
         }
-        .input-group label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 6px; color: var(--muted); }
-        .input-group input {
-            width: 100%;
-            padding: 10px 14px;
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            font-size: 0.95rem;
-            outline: none;
-            transition: 0.2s;
-        }
-        .input-group input:focus { border-color: var(--primary); }
         .btn {
-            background: var(--primary);
-            color: white;
-            border: none;
-            padding: 11px 20px;
-            border-radius: 10px;
-            font-weight: 700;
-            cursor: pointer;
-            transition: 0.2s;
-            width: 100%;
+            background: var(--primary); color: white; border: none; padding: 10px 16px;
+            border-radius: 10px; font-weight: 700; cursor: pointer; width: 100%; font-size: 0.9rem;
         }
-        .btn:hover { background: var(--primary-dark); }
-        .btn-csv {
-            background: var(--success);
-            color: white;
-            padding: 8px 16px;
-            font-size: 0.9rem;
-            width: auto;
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-        }
-        .btn-csv:hover { background: var(--success-dark); }
-        .btn-copy { background: #e2e8f0; color: var(--text); padding: 5px 10px; font-size: 0.8rem; width: auto; }
-        .btn-delete { background: #fee2e2; color: var(--danger); padding: 5px 10px; font-size: 0.8rem; width: auto; }
+        .btn-sm { padding: 5px 10px; font-size: 0.8rem; width: auto; border-radius: 8px; margin: 2px; }
+        .btn-success { background: var(--success); }
+        .btn-danger { background: var(--danger); }
+        .btn-warning { background: var(--warning); color: #fff; }
+        .btn-gray { background: #e2e8f0; color: var(--text); }
         .table-responsive { overflow-x: auto; }
         table { width: 100%; border-collapse: collapse; text-align: right; }
-        th, td { padding: 12px 14px; border-bottom: 1px solid var(--border); font-size: 0.9rem; }
-        th { background-color: var(--bg); font-weight: 700; color: var(--muted); }
-        .code-badge {
-            background: #eff6ff;
-            color: var(--primary);
-            padding: 4px 10px;
-            border-radius: 6px;
-            font-family: monospace;
-            font-weight: 700;
-            font-size: 0.95rem;
-            letter-spacing: 1px;
-        }
+        th, td { padding: 10px; border-bottom: 1px solid var(--border); font-size: 0.85rem; }
+        th { background-color: var(--bg); color: var(--muted); }
+        .badge { padding: 3px 8px; border-radius: 6px; font-weight: 700; font-size: 0.8rem; }
+        .badge-active { background: #d1fae5; color: #065f46; }
+        .badge-banned { background: #fee2e2; color: #991b1b; }
+        .code-text { font-family: monospace; font-weight: 800; color: var(--primary); font-size: 0.95rem; }
+        #loginBox { max-width: 400px; margin: 60px auto; text-align: center; }
+        .hidden { display: none; }
     </style>
 </head>
 <body>
 
-<div class="container">
+<div id="loginBox" class="panel">
+    <h2 style="margin-bottom: 15px;">🔐 دخول إدارة Code 12</h2>
+    <div class="input-group" style="margin-bottom: 12px;">
+        <input type="password" id="adminPassInput" placeholder="أدخل رمز الإدارة (112233)">
+    </div>
+    <div class="input-group" style="margin-bottom: 15px;">
+        <label style="text-align: right;">رابط API المتجر (اتركه كما هو أو عدّله إذا اختلف):</label>
+        <input type="text" id="apiUrlInput" value="https://pages.dev">
+    </div>
+    <button class="btn" onclick="loginAdmin()">دخول واتصال بالقاعدة</button>
+</div>
+
+<div id="dashboard" class="container hidden">
     <div class="header">
         <div>
-            <h1>لوحة التحكم الموحدة (Code12)</h1>
-            <p>إدارة المدرسين وتوليد أكواد التفعيل الفورية</p>
+            <h1>لوحة التحكم الموحدة - Code 12</h1>
+            <p id="statusText">متصل بقاعدة بيانات المتجر السحابية ●</p>
         </div>
-        <div id="clock" style="font-weight: 700; font-size: 0.95rem;"></div>
+        <button class="btn btn-gray btn-sm" onclick="loadAllData()">🔄 تحديث البيانات</button>
     </div>
 
-    <div class="stats-grid">
-        <div class="stat-card">
-            <h3>إجمالي الأكواد المُنشأة</h3>
-            <div class="value" id="totalCodes">0</div>
-        </div>
-        <div class="stat-card">
-            <h3>المدرسين النشطين</h3>
-            <div class="value" id="totalTeachers">0</div>
-        </div>
-        <div class="stat-card">
-            <h3>حالة النظام</h3>
-            <div class="value" style="color: var(--success); font-size: 1.3rem;">متصل وجاهز ●</div>
-        </div>
-    </div>
-
+    <!-- توليد كود جديد -->
     <div class="panel">
-        <div class="panel-header">
-            <div class="panel-title">توليد كود تفعيل جديد</div>
-        </div>
+        <div class="panel-header"><div class="panel-title">➕ توليد كود اشتراك جديد</div></div>
         <div class="form-grid">
             <div class="input-group">
-                <label>اسم المدرس / الجهة</label>
-                <input type="text" id="teacherName" placeholder="مثال: أ. محمد علي">
+                <label>الكود (يُولد تلقائياً أو اكتب كوداً)</label>
+                <input type="text" id="newCodeInput">
             </div>
             <div class="input-group">
-                <label>المادة / القسم</label>
-                <input type="text" id="subjectName" placeholder="مثال: الفيزياء - السادس العلمي">
+                <label>نوع الاشتراك</label>
+                <select id="planTypeInput">
+                    <option value="دائمي">دائمي</option>
+                    <option value="سنوي">سنوي</option>
+                    <option value="شهري">شهري</option>
+                </select>
             </div>
             <div class="input-group">
-                <label>عدد الأكواد المطلوبة</label>
-                <input type="number" id="codeCount" value="1" min="1" max="50">
+                <label>تاريخ الانتهاء (اختياري)</label>
+                <input type="date" id="expiresInput">
             </div>
             <div class="input-group">
-                <button class="btn" onclick="generateCodes()">+ توليد وحفظ الأكواد</button>
+                <button class="btn btn-success" onclick="generateCode()">حفظ وتفعيل الكود</button>
             </div>
         </div>
     </div>
 
+    <!-- إدارة الأكواد والمدرسين -->
     <div class="panel">
         <div class="panel-header">
-            <div class="panel-title">سجل الأكواد المُنشأة</div>
-            <button class="btn btn-csv" onclick="exportToCSV()">📥 تصدير إلى Excel (CSV)</button>
+            <div class="panel-title">📋 الأكواد والمدرسين (<span id="licCount">0</span>)</div>
+            <button class="btn btn-success btn-sm" onclick="exportCSV()">📥 تصدير Excel</button>
         </div>
         <div class="table-responsive">
             <table>
                 <thead>
                     <tr>
                         <th>الكود</th>
-                        <th>المدرس</th>
-                        <th>المادة / القسم</th>
-                        <th>تاريخ الإنشاء</th>
-                        <th>إجراءات</th>
+                        <th>اسم المدرس / المتجر</th>
+                        <th>الاشتراك</th>
+                        <th>الحالة</th>
+                        <th>تحكم</th>
                     </tr>
                 </thead>
-                <tbody id="codesTableBody"></tbody>
+                <tbody id="licensesTable"></tbody>
             </table>
+        </div>
+    </div>
+
+    <!-- إعدادات المتجر العام والروابط -->
+    <div class="panel">
+        <div class="panel-header"><div class="panel-title">⚙️ إعدادات المتجر الرئيسي والروابط</div></div>
+        <div class="form-grid">
+            <div class="input-group">
+                <label>اسم المتجر العام</label>
+                <input type="text" id="siteNameInput">
+            </div>
+            <div class="input-group">
+                <label>اسم الأستاذ / الإدارة</label>
+                <input type="text" id="teacherNameInput">
+            </div>
+            <div class="input-group">
+                <label>رقم الواتساب / الرابط</label>
+                <input type="text" id="whatsappInput">
+            </div>
+            <div class="input-group">
+                <button class="btn" onclick="saveSettings()">حفظ الإعدادات</button>
+            </div>
         </div>
     </div>
 </div>
 
 <script>
-    let codesList = JSON.parse(localStorage.getItem('code12_data')) || [];
+    let PASS = "";
+    let API_URL = "";
+    let allLicenses = [];
 
-    function updateClock() {
-        const now = new Date();
-        document.getElementById('clock').innerText = now.toLocaleDateString('ar-IQ', { weekday: 'long', year: 'numeric', month: 'short', day: 'numeric' });
+    function randomCode() {
+        const c = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        let r = 'C12-';
+        for (let i = 0; i < 6; i++) r += c.charAt(Math.floor(Math.random() * c.length));
+        document.getElementById('newCodeInput').value = r;
     }
-    setInterval(updateClock, 1000);
-    updateClock();
 
-    function createRandomCode() {
-        const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-        let code = 'C12-';
-        for (let i = 0; i < 6; i++) {
-            code += chars.charAt(Math.floor(Math.random() * chars.length));
+    async function loginAdmin() {
+        PASS = document.getElementById('adminPassInput').value.trim();
+        API_URL = document.getElementById('apiUrlInput').value.trim().replace(/\/$/, "");
+        if (!PASS) return alert("أدخل الرمز أولاً");
+        await loadAllData(true);
+    }
+
+    async function loadAllData(isFirst = false) {
+        try {
+            const res = await fetch(`${API_URL}?action=admin_data&pass=${encodeURIComponent(PASS)}`);
+            const data = await res.json();
+            if (data.error) return alert("خطأ: " + data.error);
+
+            if (isFirst) {
+                document.getElementById('loginBox').classList.add('hidden');
+                document.getElementById('dashboard').classList.remove('hidden');
+                randomCode();
+            }
+
+            allLicenses = data.licenses || [];
+            document.getElementById('licCount').innerText = allLicenses.length;
+            renderLicenses();
+
+            if (data.settings) {
+                document.getElementById('siteNameInput').value = data.settings.site_name || "";
+                document.getElementById('teacherNameInput').value = data.settings.teacher_name || "";
+                document.getElementById('whatsappInput').value = data.settings.whatsapp || "";
+            }
+        } catch (e) {
+            alert("تعذر الاتصال بـ API المتجر. تأكد من صحة الرابط.");
         }
-        return code;
     }
 
-    function generateCodes() {
-        const teacher = document.getElementById('teacherName').value.trim();
-        const subject = document.getElementById('subjectName').value.trim();
-        const count = parseInt(document.getElementById('codeCount').value) || 1;
-
-        if (!teacher || !subject) {
-            alert('يرجى إدخال اسم المدرس والمادة أولاً');
-            return;
-        }
-
-        const date = new Date().toLocaleDateString('ar-IQ');
-        for (let i = 0; i < count; i++) {
-            codesList.unshift({
-                id: Date.now() + i,
-                code: createRandomCode(),
-                teacher: teacher,
-                subject: subject,
-                date: date
-            });
-        }
-
-        saveAndRender();
-        document.getElementById('teacherName').value = '';
-        document.getElementById('subjectName').value = '';
-    }
-
-    function copyCode(code) {
-        navigator.clipboard.writeText(code);
-        alert('تم نسخ الكود: ' + code);
-    }
-
-    function deleteCode(id) {
-        codesList = codesList.filter(item => item.id !== id);
-        saveAndRender();
-    }
-
-    function exportToCSV() {
-        if (codesList.length === 0) {
-            alert('لا توجد أكواد لتصديرها حالياً!');
-            return;
-        }
-
-        let csvContent = "\uFEFF";
-        csvContent += "الكود,المدرس,المادة / القسم,تاريخ الإنشاء\n";
-
-        codesList.forEach(item => {
-            const row = [
-                '"' + item.code + '"',
-                '"' + item.teacher.replace(/"/g, '""') + '"',
-                '"' + item.subject.replace(/"/g, '""') + '"',
-                '"' + item.date + '"'
-            ].join(",");
-            csvContent += row + "\n";
+    function renderLicenses() {
+        const tbody = document.getElementById('licensesTable');
+        tbody.innerHTML = "";
+        allLicenses.forEach(l => {
+            const active = l.is_active == 1;
+            tbody.innerHTML += `<tr>
+                <td><span class="code-text">${l.code}</span></td>
+                <td><strong>${l.teacher_name || 'غير مفعل بعد'}</strong><br><small style="color:#64748b">${l.site_name || ''}</small></td>
+                <td>${l.plan_type || 'دائمي'}<br><small>${l.expires_at || ''}</small></td>
+                <td><span class="badge ${active ? 'badge-active' : 'badge-banned'}">${active ? 'نشط' : 'محظور'}</span></td>
+                <td>
+                    <button class="btn btn-gray btn-sm" onclick="copyText('${l.code}')">نسخ</button>
+                    <button class="btn ${active ? 'btn-danger' : 'btn-success'} btn-sm" onclick="postAction('toggle_code', {id:${l.id}, is_active:${!active}})">${active ? 'حظر' : 'تفعيل'}</button>
+                    <button class="btn btn-warning btn-sm" onclick="postAction('reset_device', {id:${l.id}})">فك الهاتف</button>
+                    <button class="btn btn-danger btn-sm" onclick="if(confirm('حذف نهائي؟')) postAction('delete_code', {id:${l.id}})">حذف</button>
+                </td>
+            </tr>`;
         });
-
-        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement("a");
-        link.setAttribute("href", url);
-        link.setAttribute("download", "code12_export_" + new Date().toISOString().slice(0,10) + ".csv");
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
     }
 
-    function saveAndRender() {
-        localStorage.setItem('code12_data', JSON.stringify(codesList));
-        const tbody = document.getElementById('codesTableBody');
-        tbody.innerHTML = '';
-        const uniqueTeachers = new Set();
+    async function generateCode() {
+        const code = document.getElementById('newCodeInput').value.trim();
+        const plan_type = document.getElementById('planTypeInput').value;
+        const expires_at = document.getElementById('expiresInput').value;
+        if (!code) return alert("اكتب الكود");
+        await postAction('generate_code', { code, plan_type, expires_at });
+        randomCode();
+    }
 
-        codesList.forEach(item => {
-            uniqueTeachers.add(item.teacher);
-            tbody.innerHTML += '<tr>' +
-                '<td><span class="code-badge">' + item.code + '</span></td>' +
-                '<td><strong>' + item.teacher + '</strong></td>' +
-                '<td>' + item.subject + '</td>' +
-                '<td>' + item.date + '</td>' +
-                '<td>' +
-                    '<button class="btn btn-copy" onclick="copyCode(\'' + item.code + '\')">نسخ</button> ' +
-                    '<button class="btn btn-delete" onclick="deleteCode(' + item.id + ')">حذف</button>' +
-                '</td>' +
-            '</tr>';
+    async function saveSettings() {
+        await postAction('update_settings', {
+            site_name: document.getElementById('siteNameInput').value,
+            teacher_name: document.getElementById('teacherNameInput').value,
+            whatsapp: document.getElementById('whatsappInput').value
         });
-
-        document.getElementById('totalCodes').innerText = codesList.length;
-        document.getElementById('totalTeachers').innerText = uniqueTeachers.size;
+        alert("تم حفظ الإعدادات بنجاح!");
     }
 
-    saveAndRender();
+    async function postAction(action, payload) {
+        payload.pass = PASS;
+        const res = await fetch(`${API_URL}?action=${action}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (data.success) loadAllData();
+        else alert("حدث خطأ أثناء التنفيذ");
+    }
+
+    function copyText(t) { navigator.clipboard.writeText(t); alert("تم النسخ: " + t); }
+
+    function exportCSV() {
+        let csv = "\uFEFFالكود,المدرس,المتجر,الاشتراك,الحالة\n";
+        allLicenses.forEach(l => {
+            csv += `"${l.code}","${l.teacher_name || ''}","${l.site_name || ''}","${l.plan_type || ''}","${l.is_active == 1 ? 'نشط' : 'محظور'}"\n`;
+        });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+        a.download = "code12_licenses.csv";
+        a.click();
+    }
 </script>
-
 </body>
 </html>
