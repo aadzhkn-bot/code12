@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>منصة وتطبيقات Code 12 للبرمجيات</title>
+    <link href="https://googleapis.com" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0f172a; --card: #1e293b; --primary: #3b82f6;
+            --accent: #10b981; --text: #f8fafc; --muted: #94a3b8;
+            --border: #334155; --danger: #ef4444;
+        }
+        * { box-sizing: border-box; font-family: 'Cairo', sans-serif; margin: 0; padding: 0; }
+        body { background-color: var(--bg); color: var(--text); min-height: 100vh; }
+
+        /* شريط الإعلان المتحرك */
+        .promo-bar {
+            background: linear-gradient(90deg, #2563eb, #10b981);
+            color: white; padding: 10px 16px; text-align: center;
+            font-weight: 700; font-size: 0.9rem; display: flex;
+            justify-content: center; align-items: center; gap: 12px;
+        }
+        .promo-bar a {
+            background: rgba(255,255,255,0.2); color: white;
+            padding: 3px 12px; border-radius: 20px; text-decoration: none; font-size: 0.8rem;
+        }
+
+        .container { max-width: 1100px; margin: 0 auto; padding: 20px; }
+
+        /* الهيدر */
+        .navbar {
+            display: flex; justify-content: space-between; align-items: center;
+            padding-bottom: 20px; border-bottom: 1px solid var(--border); margin-bottom: 30px;
+        }
+        .brand { display: flex; align-items: center; gap: 12px; }
+        .brand-logo {
+            background: var(--primary); width: 44px; height: 44px; border-radius: 12px;
+            display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1.2rem;
+        }
+        .admin-trigger {
+            background: var(--card); color: var(--muted); border: 1px solid var(--border);
+            padding: 8px 14px; border-radius: 10px; cursor: pointer; font-size: 0.85rem;
+        }
+
+        /* شبكة التطبيقات */
+        .apps-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px;
+        }
+        .app-card {
+            background: var(--card); border: 1px solid var(--border); border-radius: 18px;
+            padding: 22px; display: flex; flex-direction: column; justify-content: space-between;
+            transition: transform 0.2s;
+        }
+        .app-card:hover { transform: translateY(-4px); border-color: var(--primary); }
+        .app-icon {
+            width: 56px; height: 56px; border-radius: 14px; background: rgba(59, 130, 246, 0.15);
+            color: var(--primary); display: flex; align-items: center; justify-content: center;
+            font-size: 1.6rem; margin-bottom: 14px;
+        }
+        .app-title { font-size: 1.2rem; font-weight: 800; margin-bottom: 8px; }
+        .app-desc { font-size: 0.9rem; color: var(--muted); line-height: 1.6; margin-bottom: 20px; }
+        .btn {
+            display: block; text-align: center; background: var(--primary); color: white;
+            text-decoration: none; padding: 11px; border-radius: 12px; font-weight: 700;
+            border: none; cursor: pointer; width: 100%; font-size: 0.95rem;
+        }
+        .btn-accent { background: var(--accent); }
+        .btn-danger { background: var(--danger); }
+        .btn-sm { padding: 6px 12px; font-size: 0.8rem; width: auto; display: inline-block; }
+
+        /* لوحة الإدارة المنبثقة */
+        .admin-panel {
+            background: #1e293b; border: 2px solid var(--primary); border-radius: 18px;
+            padding: 24px; margin-bottom: 30px;
+        }
+        .admin-section {
+            background: var(--bg); padding: 16px; border-radius: 12px; margin-bottom: 16px;
+        }
+        .admin-section h3 { font-size: 1rem; margin-bottom: 12px; color: var(--primary); }
+        .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-bottom: 10px; }
+        input, select {
+            width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border);
+            background: var(--card); color: white; outline: none;
+        }
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+
+<!-- شريط الإعلان المتحرك -->
+<div id="promoBar" class="promo-bar">
+    <span id="promoText">🚀 أهلاً بكم في منصة Code 12 للأنظمة والتطبيقات التعليمية الذكية</span>
+    <a id="promoLink" href="https://pages.dev" target="_blank">تصفح الآن</a>
+</div>
+
+<div class="container">
+    <!-- الهيدر -->
+    <div class="navbar">
+        <div class="brand">
+            <div class="brand-logo">C12</div>
+            <div>
+                <h1 style="font-size: 1.3rem; font-weight: 800;">شركة Code 12 للبرمجيات</h1>
+                <p style="font-size: 0.8rem; color: var(--muted);">الحلول الذكية للمدارس والأساتذة</p>
+            </div>
+        </div>
+        <button class="admin-trigger" onclick="toggleAdmin()">⚙️ إدارة المتجر</button>
+    </div>
+
+    <!-- لوحة التحكم السرية للمدير -->
+    <div id="adminPanel" class="admin-panel hidden">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+            <h2 style="font-size:1.2rem;">🛠️ لوحة تحكم واجهة التطبيقات</h2>
+            <div>
+                <a href="./index.html" class="btn btn-accent btn-sm">🔑 الذهاب للوحة الأكواد</a>
+                <button class="btn btn-danger btn-sm" onclick="toggleAdmin()">إغلاق</button>
+            </div>
+        </div>
+
+        <!-- التحكم بشريط الإعلان -->
+        <div class="admin-section">
+            <h3>📢 التحكم بشريط الإعلان العلوي</h3>
+            <div class="form-row">
+                <input type="text" id="inPromoText" placeholder="نص الإعلان...">
+                <input type="text" id="inPromoLink" placeholder="رابط الزر (اختياري)">
+                <select id="inPromoActive">
+                    <option value="1">إظهار الشريط</option>
+                    <option value="0">إخفاء الشريط</option>
+                </select>
+            </div>
+            <button class="btn btn-sm" onclick="savePromo()">حفظ الإعلان</button>
+        </div>
+
+        <!-- إضافة تطبيق جديد -->
+        <div class="admin-section">
+            <h3>➕ إضافة تطبيق أو منصة جديدة للعرض</h3>
+            <div class="form-row">
+                <input type="text" id="appTitle" placeholder="اسم التطبيق (مثال: مكتبة الملازم)">
+                <input type="text" id="appIcon" placeholder="أيقونة (مثال: 📚 أو 📱)" value="📱">
+                <input type="text" id="appUrl" placeholder="رابط التحميل أو الفتح المباشر">
+            </div>
+            <div class="form-row">
+                <input type="text" id="appDesc" placeholder="وصف مختصر للتطبيق ومميزاته...">
+            </div>
+            <button class="btn btn-accent btn-sm" onclick="addApp()">نشر التطبيق في الواجهة</button>
+        </div>
+    </div>
+
+    <!-- قسم عرض التطبيقات -->
+    <h2 style="margin-bottom: 18px; font-size: 1.2rem;">📱 تطبيقاتنا ومنصاتنا المعتمدة</h2>
+    <div id="appsGrid" class="apps-grid"></div>
+</div>
+
+<script>
+    const ADMIN_PASS = "112233";
+    let isLogged = false;
+
+    const defaultApps = [
+        {
+            id: 1,
+            icon: "📚",
+            title: "متجر الملازم الدراسية",
+            desc: "منصة متكاملة لعرض وطلب الملازم الدراسية للطلاب مع لوحة تحكم خاصة لكل أستاذ.",
+            url: "https://pages.dev"
+        },
+        {
+            id: 2,
+            icon: "🔑",
+            title: "نظام إدارة الأكواد والاشتراكات",
+            desc: "لوحة تحكم شركة Code 12 لتوليد أكواد التفعيل وإدارة اشتراكات المدرسين والأجهزة.",
+            url: "./index.html"
+        }
+    ];
+
+    let storeData = JSON.parse(localStorage.getItem('code12_store_ui')) || {
+        promoText: "🚀 أهلاً بكم في منصة Code 12 للأنظمة والتطبيقات التعليمية الذكية",
+        promoLink: "https://pages.dev",
+        promoActive: "1",
+        apps: defaultApps
+    };
+
+    function renderStore() {
+        const bar = document.getElementById('promoBar');
+        if (storeData.promoActive === "1") {
+            bar.classList.remove('hidden');
+            document.getElementById('promoText').innerText = storeData.promoText;
+            const linkEl = document.getElementById('promoLink');
+            if (storeData.promoLink) {
+                linkEl.href = storeData.promoLink;
+                linkEl.classList.remove('hidden');
+            } else {
+                linkEl.classList.add('hidden');
+            }
+        } else {
+            bar.classList.add('hidden');
+        }
+
+        const grid = document.getElementById('appsGrid');
+        grid.innerHTML = "";
+        storeData.apps.forEach(app => {
+            const delBtn = isLogged ? `<button class="btn btn-danger btn-sm" style="margin-top:8px; width:100%;" onclick="deleteApp(${app.id})">🗑️ حذف التطبيق</button>` : "";
+            grid.innerHTML += `
+                <div class="app-card">
+                    <div>
+                        <div class="app-icon">${app.icon || '📱'}</div>
+                        <div class="app-title">${app.title}</div>
+                        <div class="app-desc">${app.desc}</div>
+                    </div>
+                    <div>
+                        <a href="${app.url}" target="_blank" class="btn">فتح / تحميل التطبيق ↗</a>
+                        ${delBtn}
+                    </div>
+                </div>
+            `;
+        });
+    }
+
+    function toggleAdmin() {
+        const panel = document.getElementById('adminPanel');
+        if (!panel.classList.contains('hidden')) {
+            panel.classList.add('hidden');
+            return;
+        }
+        if (!isLogged) {
+            const p = prompt("أدخل رمز إدارة المتجر:");
+            if (p !== ADMIN_PASS) return alert("رمز خاطئ!");
+            isLogged = true;
+        }
+        document.getElementById('inPromoText').value = storeData.promoText;
+        document.getElementById('inPromoLink').value = storeData.promoLink;
+        document.getElementById('inPromoActive').value = storeData.promoActive;
+        panel.classList.remove('hidden');
+        renderStore();
+    }
+
+    function savePromo() {
+        storeData.promoText = document.getElementById('inPromoText').value;
+        storeData.promoLink = document.getElementById('inPromoLink').value;
+        storeData.promoActive = document.getElementById('inPromoActive').value;
+        saveData();
+        alert("تم تحديث شريط الإعلان!");
+    }
+
+    function addApp() {
+        const title = document.getElementById('appTitle').value.trim();
+        const icon = document.getElementById('appIcon').value.trim() || "📱";
+        const url = document.getElementById('appUrl').value.trim();
+        const desc = document.getElementById('appDesc').value.trim();
+        if (!title || !url) return alert("يرجى كتابة اسم التطبيق والرابط");
+
+        storeData.apps.push({ id: Date.now(), title, icon, url, desc });
+        saveData();
+        document.getElementById('appTitle').value = "";
+        document.getElementById('appUrl').value = "";
+        document.getElementById('appDesc').value = "";
+        alert("تمت إضافة التطبيق بنجاح!");
+    }
+
+    function deleteApp(id) {
+        if (!confirm("هل تريد حذف هذا التطبيق؟")) return;
+        storeData.apps = storeData.apps.filter(a => a.id !== id);
+        saveData();
+    }
+
+    function saveData() {
+        localStorage.setItem('code12_store_ui', JSON.stringify(storeData));
+        renderStore();
+    }
+
+    renderStore();
+</script>
+</body>
+</html>
