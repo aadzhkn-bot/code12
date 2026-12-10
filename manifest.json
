@@ -1,15 +1,15 @@
 {
-  "name": "شركة كود 12 - Code 12",
-  "short_name": "Code 12",
+  "name": "شركة كود 12 للبرمجيات",
+  "short_name": "CODE 12",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#0f172a",
-  "theme_color": "#2563eb",
+  "background_color": "#0b1120",
+  "theme_color": "#0b1120",
   "icons": [
     {
-      "src": "https://flaticon.com",
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='100' fill='%230f172a'/%3E%3Ctext x='256' y='300' font-size='160' font-weight='bold' fill='%2322d3ee' text-anchor='middle' font-family='sans-serif'%3EC12%3C/text%3E%3C/svg%3E",
       "sizes": "512x512",
-      "type": "image/png",
+      "type": "image/svg+xml",
       "purpose": "any maskable"
     }
   ]
