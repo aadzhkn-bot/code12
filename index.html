@@ -10,14 +10,37 @@
   :root { --bg:#020617; --card:#0f172a; --panel:#1e293b; --cyan:#22d3ee; --blue:#2563eb; --green:#10b981; --red:#ef4444; --border:#334155; }
   * { box-sizing:border-box; margin:0; padding:0; font-family:system-ui,-apple-system,sans-serif; }
   body { background:var(--bg); color:#f8fafc; padding-bottom:90px; min-height:100vh; }
+  
+  /* الشريط الإعلاني المتحرك */
   .ticker { background:linear-gradient(90deg,#0f172a,#1e293b,#0f172a); border-bottom:1px solid var(--border); padding:10px 0; overflow:hidden; white-space:nowrap; position:sticky; top:0; z-index:50; }
   .ticker-track { display:inline-flex; align-items:center; gap:14px; color:#67e8f9; font-weight:700; font-size:14px; animation:slide 20s linear infinite; }
   @keyframes slide { 0%{transform:translateX(-100vw)} 100%{transform:translateX(100%)} }
   .wa-pill { background:var(--green); color:#fff; padding:4px 12px; border-radius:20px; text-decoration:none; font-size:12px; }
-  header { text-align:center; padding:28px 16px 20px; }
-  .brand-box { display:inline-block; padding:12px 30px; background:var(--card); border:1px solid rgba(34,211,238,0.4); border-radius:18px; font-size:32px; font-weight:900; color:var(--cyan); letter-spacing:3px; cursor:pointer; user-select:none; }
-  .subtitle { color:#94a3b8; font-size:14px; margin-top:8px; }
+
+  /* إطار الشعار النابض والمتغير الألوان */
+  header { text-align:center; padding:26px 16px 20px; }
+  .hero-ring {
+    width:155px; height:155px; margin:0 auto 14px; border-radius:50%; padding:5px;
+    background:linear-gradient(45deg,#22d3ee,#f59e0b,#8b5cf6,#10b981,#22d3ee);
+    background-size:300% 300%;
+    animation:rgbPulse 4s ease infinite, beat 2.5s ease-in-out infinite;
+    cursor:pointer; user-select:none; display:flex; align-items:center; justify-content:center;
+  }
+  @keyframes rgbPulse {
+    0% { background-position:0% 50%; box-shadow:0 0 22px rgba(34,211,238,0.55); }
+    50% { background-position:100% 50%; box-shadow:0 0 32px rgba(245,158,11,0.65); }
+    100% { background-position:0% 50%; box-shadow:0 0 22px rgba(139,92,246,0.55); }
+  }
+  @keyframes beat {
+    0%, 100% { transform:scale(1); }
+    50% { transform:scale(1.04); }
+  }
+  .hero-img { width:100%; height:100%; border-radius:50%; object-fit:cover; background:#0b1120; display:block; }
+  .brand-title { font-size:24px; font-weight:900; color:var(--cyan); letter-spacing:2px; }
+  .subtitle { color:#94a3b8; font-size:13px; margin-top:4px; }
   .install-banner { display:none; margin:0 auto 16px; background:linear-gradient(135deg,#059669,#10b981); color:#fff; border:none; padding:11px 22px; border-radius:25px; font-weight:700; font-size:14px; cursor:pointer; }
+
+  /* اللوحات والحقول */
   .panel { background:var(--card); border:1px solid var(--cyan); max-width:600px; margin:0 auto 24px; padding:20px; border-radius:18px; display:none; }
   .panel-head { display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:12px; margin-bottom:16px; }
   .sec { background:var(--panel); padding:14px; border-radius:12px; margin-bottom:14px; }
@@ -31,6 +54,8 @@
   .btn-red { background:var(--red); }
   .btn-dark { background:var(--panel); border:1px solid var(--border); }
   .file-drop { display:block; width:100%; background:var(--bg); border:2px dashed #38bdf8; color:#38bdf8; padding:14px; text-align:center; border-radius:12px; cursor:pointer; font-weight:700; font-size:13px; margin-bottom:12px; }
+
+  /* شبكة التطبيقات */
   .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:20px; max-width:1100px; margin:0 auto; padding:0 16px; }
   .card { background:var(--card); border:1px solid var(--border); border-radius:18px; overflow:hidden; display:flex; flex-direction:column; justify-content:space-between; }
   .card-top { background:#020617; padding:10px 14px; display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); }
@@ -40,9 +65,10 @@
   .card-title { font-size:18px; font-weight:800; margin-bottom:12px; }
   .card-btns { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
   .adm-bar { display:flex; gap:6px; padding:10px; background:#020617; border-top:1px solid var(--border); }
-  .code-table { width:100%; border-collapse:collapse; text-align:right; font-size:13px; }
-  .code-table th, .code-table td { padding:10px; border-bottom:1px solid var(--border); }
-  .code-pill { background:rgba(34,211,238,0.15); color:var(--cyan); padding:4px 8px; border-radius:6px; font-family:monospace; font-weight:700; }
+
+  /* المعاينة والكيبورد */
+  .preview-modal { position:fixed; inset:0; background:#020617; z-index:200; display:none; flex-direction:column; }
+  .preview-head { background:#0f172a; padding:10px 14px; display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); }
   .mini-kbd { position:fixed; bottom:0; left:0; right:0; background:var(--panel); border-top:2px solid var(--cyan); padding:8px; z-index:999; display:none; }
   .k-row { display:flex; gap:4px; margin-bottom:4px; direction:ltr; }
   .k-key { flex:1; background:var(--bg); color:#fff; border:1px solid var(--border); border-radius:6px; padding:10px 2px; font-size:15px; font-weight:700; cursor:pointer; }
@@ -59,7 +85,10 @@
 
 <header>
   <button id="installBtn" class="install-banner">📲 تثبيت تطبيق CODE 12 على جهازك</button>
-  <div id="logoBtn" class="brand-box">CODE 12</div>
+  <div id="logoBtn" class="hero-ring" title="اضغط 5 مرات للإدارة">
+    <img id="heroLogoImg" class="hero-img" alt="Code 12 Company">
+  </div>
+  <div class="brand-title">CODE 12 COMPANY</div>
   <p class="subtitle">المنصة المتكاملة للتطبيقات والأنظمة البرمجية</p>
 </header>
 
@@ -81,6 +110,14 @@
     <button onclick="closeAdmin()" class="btn btn-red" style="padding:6px 12px;">إغلاق ✕</button>
   </div>
 
+  <!-- تغيير صورة الشعار النابض -->
+  <div class="sec">
+    <span class="sec-title" style="color:#f59e0b;">🖼️ تغيير صورة الشعار الرئيسي (داخل الإطار النابض):</span>
+    <label for="logoFileInp" class="file-drop" style="margin-bottom:0; border-color:#f59e0b; color:#f59e0b;">اضغط هنا لاختيار صورة الشعار من الاستوديو</label>
+    <input type="file" id="logoFileInp" accept="image/*" style="display:none" onchange="changeMainLogo(this)">
+  </div>
+
+  <!-- تعديل الإعلان -->
   <div class="sec">
     <span class="sec-title">📢 نص الشريط الإعلاني:</span>
     <div class="inp-wrap" style="margin-bottom:0;">
@@ -90,7 +127,8 @@
     </div>
   </div>
 
-  <div class="sec">
+  <!-- نشر تطبيق جديد -->
+  <div class="sec" style="margin-bottom:0;">
     <span class="sec-title" style="color:var(--green);">➕ إضافة تطبيق جديد للمعرض:</span>
     <div class="inp-wrap">
       <input type="text" id="appName" class="inp" placeholder="اسم التطبيق">
@@ -101,28 +139,25 @@
       <button type="button" class="kbd-trigger" onclick="openKbd('appPrice','ar')">⌨️</button>
     </div>
     <div class="inp-wrap">
-      <input type="text" id="appUrl" class="inp" placeholder="رابط التطبيق (https://...)">
+      <input type="text" id="appUrl" class="inp" placeholder="رابط التطبيق (مثال: malazem-store.pages.dev)">
       <button type="button" class="kbd-trigger" onclick="openKbd('appUrl','en')">⌨️</button>
     </div>
     <label for="appImgFile" class="file-drop" id="imgLabel">🖼️ اختر صورة التطبيق من الاستوديو</label>
     <input type="file" id="appImgFile" accept="image/*" style="display:none" onchange="handleImg(this)">
     <button onclick="addNewApp()" class="btn btn-green" style="width:100%;">نشر التطبيق في المعرض 🚀</button>
   </div>
-
-  <div class="sec" style="margin-bottom:0;">
-    <span class="sec-title" style="color:#38bdf8;">🔑 توليد أكواد تفعيل للمدرسين:</span>
-    <div class="inp-wrap">
-      <input type="text" id="tName" class="inp" placeholder="اسم المدرس / المادة">
-      <button type="button" class="kbd-trigger" onclick="openKbd('tName','ar')">⌨️</button>
-      <button onclick="genCode()" class="btn">توليد كود</button>
-    </div>
-    <div style="max-height:180px; overflow-y:auto; margin-top:10px;">
-      <table class="code-table"><tbody id="codesListBody"></tbody></table>
-    </div>
-  </div>
 </div>
 
 <div id="appsGrid" class="grid"></div>
+
+<div id="appViewer" class="preview-modal">
+  <div class="preview-head">
+    <button onclick="closeViewer()" class="btn btn-red" style="padding:7px 14px;">🔙 رجوع للمنصة</button>
+    <span id="viewerTitle" style="color:var(--cyan); font-weight:bold; font-size:14px;"></span>
+    <a id="viewerBuy" href="#" target="_blank" class="btn btn-green" style="padding:7px 14px;">🛒 شراء</a>
+  </div>
+  <iframe id="viewerFrame" style="flex:1; width:100%; border:none; background:#fff;"></iframe>
+</div>
 
 <div id="miniKbd" class="mini-kbd">
   <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
@@ -135,33 +170,38 @@
   <div id="kbdRows"></div>
 </div>
 <script>
-(function setupPWA() {
+function buildDefaultLogo() {
   const cv = document.createElement('canvas');
   cv.width = 512; cv.height = 512;
   const ctx = cv.getContext('2d');
-  ctx.fillStyle = '#0f172a';
+  ctx.fillStyle = '#0b1120';
   ctx.fillRect(0, 0, 512, 512);
+  ctx.strokeStyle = '#f59e0b';
+  ctx.lineWidth = 10;
+  ctx.beginPath(); ctx.arc(256, 256, 220, 0, Math.PI * 2); ctx.stroke();
   ctx.strokeStyle = '#22d3ee';
-  ctx.lineWidth = 18;
-  ctx.strokeRect(24, 24, 464, 464);
-  ctx.fillStyle = '#22d3ee';
-  ctx.font = 'bold 170px sans-serif';
+  ctx.lineWidth = 6;
+  ctx.beginPath(); ctx.arc(256, 256, 195, 0, Math.PI * 2); ctx.stroke();
+  ctx.fillStyle = '#ffffff';
+  ctx.font = 'bold 58px sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText('C12', 256, 230);
-  ctx.fillStyle = '#94a3b8';
-  ctx.font = 'bold 42px sans-serif';
-  ctx.fillText('CODE 12', 256, 355);
+  ctx.fillText('code 12', 256, 225);
+  ctx.fillText('company', 256, 295);
+  return cv.toDataURL('image/png');
+}
 
-  const iconPng = cv.toDataURL('image/png');
+const defaultLogoData = buildDefaultLogo();
+
+(function setupPWA() {
   const manifest = {
-    name: "شركة كود 12 للبرمجيات",
+    name: "Code 12 Company",
     short_name: "CODE 12",
     start_url: location.href,
     display: "standalone",
     background_color: "#020617",
     theme_color: "#020617",
-    icons: [{ src: iconPng, sizes: "512x512", type: "image/png", purpose: "any maskable" }]
+    icons: [{ src: defaultLogoData, sizes: "512x512", type: "image/png", purpose: "any maskable" }]
   };
   const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
   const link = document.createElement('link');
@@ -192,19 +232,27 @@ document.getElementById('installBtn').onclick = async () => {
 const WA_BASE = ["https:/", "wa.me", "964" + "7707853914"].join("/");
 document.getElementById('waLink').href = WA_BASE;
 
-let state = JSON.parse(localStorage.getItem('c12_master_v1')) || {
+let state = JSON.parse(localStorage.getItem('c12_master_v2')) || {
+  logo: defaultLogoData,
   ad: "شركة كود 12 للبرمجيات وتصميم المواقع بإدارة المهندس علوش 07707853914",
-  apps: [],
-  codes: []
+  apps: []
 };
 let tempImg = "", isAdmin = false;
 
+function fixUrl(u) {
+  u = (u || "").trim();
+  if (!u) return "#";
+  if (!/^https?:\/\//i.test(u)) return "https://" + u;
+  return u;
+}
+
 function saveState() {
-  localStorage.setItem('c12_master_v1', JSON.stringify(state));
+  localStorage.setItem('c12_master_v2', JSON.stringify(state));
   renderAll();
 }
 
 function renderAll() {
+  document.getElementById('heroLogoImg').src = state.logo || defaultLogoData;
   const ticker = document.getElementById('tickerBar');
   if (!state.ad.trim()) ticker.style.display = 'none';
   else { ticker.style.display = 'block'; document.getElementById('adText').textContent = state.ad; }
@@ -212,20 +260,27 @@ function renderAll() {
 
   const grid = document.getElementById('appsGrid');
   if (state.apps.length === 0) {
-    grid.innerHTML = '<div style="grid-column:1/-1; text-align:center; color:#64748b; padding:50px 15px; background:#0f172a; border-radius:16px; border:1px dashed #334155;">المعرض جاهز.<br><br>اضغط <b>5 مرات</b> على شعار <b>CODE 12</b> بالأعلى لفتح الإدارة وإضافة تطبيقاتك.</div>';
-  } else {
-    grid.innerHTML = '';
-    state.apps.forEach((app, idx) => {
-      const msg = encodeURIComponent('مرحباً مهندس علوش، أرغب بطلب تطبيق: ' + app.name + ' بسعر: ' + app.price);
-      grid.innerHTML += '<div class="card"><div><div class="card-top"><span style="color:#22d3ee; font-weight:bold; font-size:12px;">● CODE 12</span><span class="price-tag">' + app.price + '</span></div><img src="' + app.img + '" class="card-img"><div class="card-body"><div class="card-title">' + app.name + '</div><div class="card-btns"><a href="' + app.url + '" target="_blank" class="btn btn-dark">👁️ فتح التطبيق</a><a href="' + WA_BASE + '?text=' + msg + '" target="_blank" class="btn btn-green">🛒 شراء</a></div></div></div>' + (isAdmin ? '<div class="adm-bar"><button onclick="delApp(' + idx + ')" class="btn btn-red" style="width:100%; padding:7px;">🗑️ حذف التطبيق</button></div>' : '') + '</div>';
-    });
+    grid.innerHTML = '<div style="grid-column:1/-1; text-align:center; color:#64748b; padding:50px 15px; background:#0f172a; border-radius:16px; border:1px dashed #334155;">المعرض جاهز.<br><br>اضغط <b>5 مرات</b> على الشعار الدائري بالأعلى لفتح الإدارة وتغيير الشعار أو إضافة تطبيقاتك.</div>';
+    return;
   }
-
-  const cBody = document.getElementById('codesListBody');
-  cBody.innerHTML = '';
-  state.codes.forEach(c => {
-    cBody.innerHTML += '<tr><td><span class="code-pill">' + c.code + '</span></td><td>' + c.teacher + '</td><td><button onclick="copyTxt(\'' + c.code + '\')" class="btn btn-dark" style="padding:4px 8px; font-size:11px;">نسخ</button></td></tr>';
+  grid.innerHTML = '';
+  state.apps.forEach((app, idx) => {
+    const cleanUrl = fixUrl(app.url);
+    const msg = encodeURIComponent('مرحباً مهندس علوش، أرغب بطلب تطبيق: ' + app.name + ' بسعر: ' + app.price);
+    grid.innerHTML += '<div class="card"><div><div class="card-top"><span style="color:#22d3ee; font-weight:bold; font-size:12px;">● CODE 12</span><span class="price-tag">' + app.price + '</span></div><img src="' + app.img + '" class="card-img"><div class="card-body"><div class="card-title">' + app.name + '</div><div class="card-btns"><button onclick="openAppViewer(\'' + app.name.replace(/'/g, "") + '\',\'' + cleanUrl + '\',\'' + WA_BASE + '?text=' + msg + '\')" class="btn btn-dark">👁️ فتح التطبيق</button><a href="' + WA_BASE + '?text=' + msg + '" target="_blank" class="btn btn-green">🛒 شراء</a></div></div></div>' + (isAdmin ? '<div class="adm-bar"><button onclick="delApp(' + idx + ')" class="btn btn-red" style="width:100%; padding:7px;">🗑️ حذف التطبيق</button></div>' : '') + '</div>';
   });
+}
+
+function openAppViewer(title, url, buyHref) {
+  document.getElementById('viewerTitle').textContent = title;
+  document.getElementById('viewerFrame').src = url;
+  document.getElementById('viewerBuy').href = buyHref;
+  document.getElementById('appViewer').style.display = 'flex';
+}
+
+function closeViewer() {
+  document.getElementById('appViewer').style.display = 'none';
+  document.getElementById('viewerFrame').src = '';
 }
 </script>
 <script>
@@ -245,7 +300,6 @@ function loginAdmin() {
     isAdmin = true;
     hideEl('authPanel'); hideEl('miniKbd');
     document.getElementById('adminPanel').style.display = 'block';
-    document.getElementById('tickerTrack').style.animationPlayState = 'paused';
     renderAll();
   } else {
     alert('الرمز السري غير صحيح');
@@ -255,8 +309,25 @@ function loginAdmin() {
 function closeAdmin() {
   isAdmin = false;
   hideEl('adminPanel'); hideEl('miniKbd');
-  document.getElementById('tickerTrack').style.animationPlayState = 'running';
   renderAll();
+}
+
+function changeMainLogo(inp) {
+  if (!inp.files || !inp.files[0]) return;
+  const r = new FileReader();
+  r.onload = e => {
+    const img = new Image();
+    img.onload = () => {
+      const cv = document.createElement('canvas');
+      cv.width = 512; cv.height = 512;
+      cv.getContext('2d').drawImage(img, 0, 0, 512, 512);
+      state.logo = cv.toDataURL('image/png');
+      saveState();
+      alert('✅ تم تغيير صورة الشعار الرئيسي بنجاح');
+    };
+    img.src = e.target.result;
+  };
+  r.readAsDataURL(inp.files[0]);
 }
 
 function updateAd() {
@@ -287,8 +358,8 @@ function addNewApp() {
   hideEl('miniKbd');
   const name = document.getElementById('appName').value.trim();
   const price = document.getElementById('appPrice').value.trim();
-  const url = document.getElementById('appUrl').value.trim();
-  if (!name || !price || !url || !tempImg) return alert('يرجى إكمال البيانات واختيار صورة');
+  const url = fixUrl(document.getElementById('appUrl').value);
+  if (!name || !price || url === "#" || !tempImg) return alert('يرجى إكمال البيانات واختيار صورة');
   state.apps.unshift({ name, price, url, img: tempImg });
   document.getElementById('appName').value = '';
   document.getElementById('appPrice').value = '';
@@ -299,20 +370,6 @@ function addNewApp() {
 }
 
 function delApp(i) { state.apps.splice(i, 1); saveState(); }
-
-function genCode() {
-  hideEl('miniKbd');
-  const teacher = document.getElementById('tName').value.trim();
-  if (!teacher) return alert('اكتب اسم المدرس أولاً');
-  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-  let code = 'C12-';
-  for (let i = 0; i < 6; i++) code += chars[Math.floor(Math.random() * chars.length)];
-  state.codes.unshift({ code, teacher });
-  document.getElementById('tName').value = '';
-  saveState();
-}
-
-function copyTxt(t) { navigator.clipboard.writeText(t); alert('تم نسخ الكود: ' + t); }
 function hideEl(id) { document.getElementById(id).style.display = 'none'; }
 
 let targetInp = null, curLang = 'ar';
