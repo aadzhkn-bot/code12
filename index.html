@@ -1,261 +1,329 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>لوحة التحكم الموحدة - Code 12</title>
-    <link href="https://googleapis.com" rel="stylesheet">
-    <style>
-        :root {
-            --primary: #2563eb; --primary-dark: #1d4ed8; --bg: #f8fafc;
-            --card: #ffffff; --text: #0f172a; --muted: #64748b;
-            --border: #e2e8f0; --success: #10b981; --danger: #ef4444; --warning: #f59e0b;
-        }
-        * { box-sizing: border-box; font-family: 'Cairo', sans-serif; margin: 0; padding: 0; }
-        body { background-color: var(--bg); color: var(--text); padding: 14px; }
-        .container { max-width: 1100px; margin: 0 auto; }
-        .header {
-            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
-            color: white; padding: 20px; border-radius: 16px; margin-bottom: 20px;
-            display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
-        }
-        .header h1 { font-size: 1.4rem; font-weight: 800; }
-        .panel {
-            background: var(--card); padding: 20px; border-radius: 16px;
-            border: 1px solid var(--border); margin-bottom: 20px;
-        }
-        .panel-header {
-            display: flex; justify-content: space-between; align-items: center;
-            flex-wrap: wrap; gap: 10px; margin-bottom: 14px; border-bottom: 2px solid var(--bg); padding-bottom: 10px;
-        }
-        .panel-title { font-size: 1.1rem; font-weight: 700; }
-        .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; align-items: end; }
-        .input-group label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 5px; color: var(--muted); }
-        .input-group input, .input-group select {
-            width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 10px; font-size: 0.9rem; outline: none;
-        }
-        .btn {
-            background: var(--primary); color: white; border: none; padding: 10px 16px;
-            border-radius: 10px; font-weight: 700; cursor: pointer; width: 100%; font-size: 0.9rem;
-        }
-        .btn-sm { padding: 5px 10px; font-size: 0.8rem; width: auto; border-radius: 8px; margin: 2px; }
-        .btn-success { background: var(--success); }
-        .btn-danger { background: var(--danger); }
-        .btn-warning { background: var(--warning); color: #fff; }
-        .btn-gray { background: #e2e8f0; color: var(--text); }
-        .table-responsive { overflow-x: auto; }
-        table { width: 100%; border-collapse: collapse; text-align: right; }
-        th, td { padding: 10px; border-bottom: 1px solid var(--border); font-size: 0.85rem; }
-        th { background-color: var(--bg); color: var(--muted); }
-        .badge { padding: 3px 8px; border-radius: 6px; font-weight: 700; font-size: 0.8rem; }
-        .badge-active { background: #d1fae5; color: #065f46; }
-        .badge-banned { background: #fee2e2; color: #991b1b; }
-        .code-text { font-family: monospace; font-weight: 800; color: var(--primary); font-size: 0.95rem; }
-        #loginBox { max-width: 400px; margin: 60px auto; text-align: center; }
-        .hidden { display: none; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>شركة كود 12 للبرمجيات وتصميم المواقع</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif}
+  body{background:#0b1120;color:#fff;padding-bottom:60px;min-height:100vh}
+  .bar{background:linear-gradient(90deg,#0f172a,#1e293b,#0f172a);padding:12px 0;overflow:hidden;white-space:nowrap;border-bottom:1px solid #334155;position:sticky;top:0;z-index:40}
+  .move{display:inline-flex;align-items:center;gap:12px;color:#67e8f9;font-weight:bold;font-size:15px;animation:lr 22s linear infinite}
+  @keyframes lr{0%{transform:translateX(-100vw)}100%{transform:translateX(100%)}}
+  .wa{background:#10b981;color:#fff;padding:4px 12px;border-radius:20px;text-decoration:none;font-size:13px;display:inline-flex;align-items:center;gap:5px}
+  header{text-align:center;padding:35px 15px 25px}
+  .logo{display:inline-block;padding:12px 32px;background:#0f172a;border:1px solid rgba(6,182,212,0.5);border-radius:20px;font-size:36px;font-weight:900;color:#22d3ee;letter-spacing:4px;cursor:pointer;user-select:none;box-shadow:0 10px 30px rgba(6,182,212,0.15)}
+  .sub{color:#94a3b8;font-size:14px;margin-top:10px}
+  .admin-panel{background:#0f172a;border:1px solid #06b6d4;max-width:550px;margin:0 auto 30px;padding:20px;border-radius:20px;display:none}
+  .admin-header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1e293b;padding-bottom:12px;margin-bottom:18px}
+  .section-box{background:#1e293b;padding:15px;border-radius:14px;margin-bottom:16px}
+  .label{display:block;font-size:13px;color:#cbd5e1;margin-bottom:8px;font-weight:bold}
+  .input-group{display:flex;gap:6px}
+  .inp{width:100%;background:#0f172a;border:1px solid #334155;border-radius:10px;padding:12px;color:#fff;font-size:14px;outline:none;cursor:pointer}
+  .file-btn{display:block;width:100%;background:#0f172a;border:2px dashed #38bdf8;color:#38bdf8;padding:16px;text-align:center;border-radius:12px;cursor:pointer;font-weight:bold;font-size:14px;margin-bottom:12px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:24px;max-width:1100px;margin:auto;padding:0 15px}
+  .card{background:#0f172a;border:1px solid #1e293b;border-radius:20px;overflow:hidden;box-shadow:0 12px 25px rgba(0,0,0,0.5);display:flex;flex-direction:column;justify-content:space-between}
+  .top{background:#020617;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1e293b}
+  .dots{display:flex;gap:6px}
+  .dot{width:10px;height:10px;border-radius:50%}
+  .price{background:rgba(6,182,212,0.15);color:#67e8f9;padding:4px 12px;border-radius:20px;font-size:13px;font-weight:bold;border:1px solid rgba(6,182,212,0.3)}
+  .img-wrap{width:100%;aspect-ratio:1/1;background:#1e293b;overflow:hidden}
+  .img{width:100%;height:100%;object-fit:cover;display:block}
+  .title{text-align:center;padding:16px 12px;font-size:18px;font-weight:bold;color:#f8fafc}
+  .btns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;padding:0 14px 14px}
+  .btn{padding:11px 6px;border-radius:10px;text-align:center;color:#fff;text-decoration:none;font-size:13px;font-weight:bold;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:4px}
+  .btn-view{background:#1e293b;border:1px solid #334155}
+  .btn-inst{background:#059669}
+  .btn-buy{background:#2563eb}
+  .admin-actions{padding:10px 14px;background:#020617;border-top:1px solid #1e293b;display:flex;gap:6px}
+  .preview-box{position:fixed;inset:0;background:#020617;z-index:100;display:none;flex-direction:column}
+  .preview-bar{background:#0f172a;padding:10px 15px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #334155}
+</style>
 </head>
 <body>
 
-<div id="loginBox" class="panel">
-    <h2 style="margin-bottom: 15px;">🔐 دخول إدارة Code 12</h2>
-    <div class="input-group" style="margin-bottom: 12px;">
-        <input type="password" id="adminPassInput" placeholder="أدخل رمز الإدارة (112233)">
-    </div>
-    <div class="input-group" style="margin-bottom: 15px;">
-        <label style="text-align: right;">رابط API المتجر (اتركه كما هو أو عدّله إذا اختلف):</label>
-        <input type="text" id="apiUrlInput" value="https://pages.dev">
-    </div>
-    <button class="btn" onclick="loginAdmin()">دخول واتصال بالقاعدة</button>
+<div class="bar" id="topBar">
+  <div class="move" id="marqueeMove">
+    <span id="ad">شركة كود 12 للبرمجيات وتصميم المواقع بإدارة المهندس علوش 07707853914</span>
+    <a id="topWa" href="#" target="_blank" class="wa">مراسلة واتساب 💬</a>
+  </div>
 </div>
 
-<div id="dashboard" class="container hidden">
-    <div class="header">
-        <div>
-            <h1>لوحة التحكم الموحدة - Code 12</h1>
-            <p id="statusText">متصل بقاعدة بيانات المتجر السحابية ●</p>
-        </div>
-        <button class="btn btn-gray btn-sm" onclick="loadAllData()">🔄 تحديث البيانات</button>
-    </div>
+<header>
+  <div id="installAppHeader" style="display:none;margin-bottom:15px">
+    <button id="installAppBtn" class="btn btn-inst" style="margin:auto;padding:10px 22px;border-radius:25px;font-size:14px">📲 تثبيت منصة CODE 12 كتطبيق على جهازك</button>
+  </div>
+  <div id="logo" class="logo">CODE 12</div>
+  <p class="sub">معرض التطبيقات والأنظمة البرمجية المتكاملة</p>
+</header>
 
-    <!-- توليد كود جديد -->
-    <div class="panel">
-        <div class="panel-header"><div class="panel-title">➕ توليد كود اشتراك جديد</div></div>
-        <div class="form-grid">
-            <div class="input-group">
-                <label>الكود (يُولد تلقائياً أو اكتب كوداً)</label>
-                <input type="text" id="newCodeInput">
-            </div>
-            <div class="input-group">
-                <label>نوع الاشتراك</label>
-                <select id="planTypeInput">
-                    <option value="دائمي">دائمي</option>
-                    <option value="سنوي">سنوي</option>
-                    <option value="شهري">شهري</option>
-                </select>
-            </div>
-            <div class="input-group">
-                <label>تاريخ الانتهاء (اختياري)</label>
-                <input type="date" id="expiresInput">
-            </div>
-            <div class="input-group">
-                <button class="btn btn-success" onclick="generateCode()">حفظ وتفعيل الكود</button>
-            </div>
-        </div>
-    </div>
+<div id="adm" class="admin-panel">
+  <div class="admin-header">
+    <h3 style="color:#22d3ee;font-size:18px">⚙️ لوحة تحكم المهندس علوش</h3>
+    <button onclick="toggleAdm(false)" class="btn" style="background:#e11d48;padding:6px 14px">إغلاق ✕</button>
+  </div>
 
-    <!-- إدارة الأكواد والمدرسين -->
-    <div class="panel">
-        <div class="panel-header">
-            <div class="panel-title">📋 الأكواد والمدرسين (<span id="licCount">0</span>)</div>
-            <button class="btn btn-success btn-sm" onclick="exportCSV()">📥 تصدير Excel</button>
-        </div>
-        <div class="table-responsive">
-            <table>
-                <thead>
-                    <tr>
-                        <th>الكود</th>
-                        <th>اسم المدرس / المتجر</th>
-                        <th>الاشتراك</th>
-                        <th>الحالة</th>
-                        <th>تحكم</th>
-                    </tr>
-                </thead>
-                <tbody id="licensesTable"></tbody>
-            </table>
-        </div>
+  <div class="section-box">
+    <label class="label">تعديل نص الشريط الإعلاني العلوي:</label>
+    <div class="input-group">
+      <input type="text" id="adInp" readonly onclick="askText('adInp','اكتب النص الإعلاني الجديد:')" class="inp" placeholder="اضغط هنا لكتابة الإعلان...">
+      <button onclick="saveAd()" class="btn btn-buy" style="padding:0 14px">حفظ</button>
+      <button onclick="clearAd()" class="btn" style="background:#e11d48;padding:0 14px">مسح</button>
     </div>
+  </div>
 
-    <!-- إعدادات المتجر العام والروابط -->
-    <div class="panel">
-        <div class="panel-header"><div class="panel-title">⚙️ إعدادات المتجر الرئيسي والروابط</div></div>
-        <div class="form-grid">
-            <div class="input-group">
-                <label>اسم المتجر العام</label>
-                <input type="text" id="siteNameInput">
-            </div>
-            <div class="input-group">
-                <label>اسم الأستاذ / الإدارة</label>
-                <input type="text" id="teacherNameInput">
-            </div>
-            <div class="input-group">
-                <label>رقم الواتساب / الرابط</label>
-                <input type="text" id="whatsappInput">
-            </div>
-            <div class="input-group">
-                <button class="btn" onclick="saveSettings()">حفظ الإعدادات</button>
-            </div>
-        </div>
-    </div>
+  <div class="section-box" style="margin-bottom:0">
+    <label class="label" style="color:#34d399;font-size:15px">➕ إضافة تطبيق جديد للمعرض:</label>
+    
+    <input type="text" id="nInp" readonly onclick="askText('nInp','اكتب اسم التطبيق:')" class="inp" style="margin-bottom:10px" placeholder="اسم التطبيق (اضغط للكتابة)">
+    <input type="text" id="pInp" readonly onclick="askText('pInp','اكتب السعر بالدينار العراقي (مثال: 150,000 د.ع):')" class="inp" style="margin-bottom:10px" placeholder="السعر بالدينار العراقي (اضغط للكتابة)">
+    <input type="text" id="uInp" readonly onclick="askText('uInp','الصق رابط التطبيق (https://...):')" class="inp" style="margin-bottom:12px" placeholder="رابط التطبيق (اضغط للصق الرابط)">
+    
+    <label for="fInp" class="file-btn" id="fileLabel">
+      🖼️ اضغط هنا لاختيار صورة التطبيق من الاستوديو
+    </label>
+    <input type="file" id="fInp" accept="image/*" style="display:none" onchange="previewFile(this)">
+    
+    <button onclick="publishApp()" class="btn btn-inst" style="width:100%;padding:14px;font-size:15px">نشر التطبيق في المعرض الآن 🚀</button>
+  </div>
 </div>
 
+<div id="grid" class="grid"></div>
+
+<!-- نافذة تصفح التطبيق مع زر الرجوع للمنصة -->
+<div id="previewBox" class="preview-box">
+  <div class="preview-bar">
+    <button onclick="closePreview()" class="btn" style="background:#e11d48;padding:8px 16px">🔙 رجوع إلى منصة CODE 12</button>
+    <span id="previewTitle" style="font-weight:bold;color:#67e8f9;font-size:14px"></span>
+    <a id="previewBuyBtn" href="#" target="_blank" class="btn btn-buy" style="padding:8px 16px">🛒 شراء الآن</a>
+  </div>
+  <iframe id="previewFrame" style="flex:1;width:100%;border:none;background:#fff"></iframe>
+</div>
+
+<input type="file" id="editImgInp" accept="image/*" style="display:none" onchange="applyNewImg(this)">
 <script>
-    let PASS = "";
-    let API_URL = "";
-    let allLicenses = [];
+// إنشاء هوية التطبيق للتثبيت المباشر على الموبايل والحاسبة
+const svgIcon = "<svg xmlns='http://w3.org' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%230f172a'/><text x='50' y='62' font-size='36' font-weight='bold' fill='%2322d3ee' text-anchor='middle' font-family='sans-serif'>C12</text></svg>";
+const manifestData = {
+  name: "شركة كود 12 للبرمجيات",
+  short_name: "CODE 12",
+  start_url: location.href,
+  display: "standalone",
+  background_color: "#0b1120",
+  theme_color: "#0b1120",
+  icons: [{
+    src: "data:image/svg+xml;utf8," + encodeURIComponent(svgIcon),
+    sizes: "512x512",
+    type: "image/svg+xml"
+  }]
+};
+const manifestBlob = new Blob([JSON.stringify(manifestData)], {type: 'application/json'});
+const manifestLink = document.createElement('link');
+manifestLink.rel = 'manifest';
+manifestLink.href = URL.createObjectURL(manifestBlob);
+document.head.appendChild(manifestLink);
 
-    function randomCode() {
-        const c = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-        let r = 'C12-';
-        for (let i = 0; i < 6; i++) r += c.charAt(Math.floor(Math.random() * c.length));
-        document.getElementById('newCodeInput').value = r;
-    }
+// إظهار زر تثبيت المنصة تلقائياً
+let deferredPrompt;
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  document.getElementById('installAppHeader').style.display = 'block';
+});
 
-    async function loginAdmin() {
-        PASS = document.getElementById('adminPassInput').value.trim();
-        API_URL = document.getElementById('apiUrlInput').value.trim().replace(/\/$/, "");
-        if (!PASS) return alert("أدخل الرمز أولاً");
-        await loadAllData(true);
-    }
+document.getElementById('installAppBtn').onclick = async () => {
+  if (deferredPrompt) {
+    deferredPrompt.prompt();
+    await deferredPrompt.userChoice;
+    deferredPrompt = null;
+    document.getElementById('installAppHeader').style.display = 'none';
+  }
+};
 
-    async function loadAllData(isFirst = false) {
-        try {
-            const res = await fetch(`${API_URL}?action=admin_data&pass=${encodeURIComponent(PASS)}`);
-            const data = await res.json();
-            if (data.error) return alert("خطأ: " + data.error);
+const WA_URL = ["https:/", "wa.me", "964" + "7707853914"].join("/");
+document.getElementById('topWa').href = WA_URL;
 
-            if (isFirst) {
-                document.getElementById('loginBox').classList.add('hidden');
-                document.getElementById('dashboard').classList.remove('hidden');
-                randomCode();
-            }
+let d = JSON.parse(localStorage.getItem('c12_pro')) || {
+  ad: "شركة كود 12 للبرمجيات وتصميم المواقع بإدارة المهندس علوش 07707853914",
+  apps: []
+};
 
-            allLicenses = data.licenses || [];
-            document.getElementById('licCount').innerText = allLicenses.length;
-            renderLicenses();
+let selectedBase64 = "";
+let editIndex = -1;
 
-            if (data.settings) {
-                document.getElementById('siteNameInput').value = data.settings.site_name || "";
-                document.getElementById('teacherNameInput').value = data.settings.teacher_name || "";
-                document.getElementById('whatsappInput').value = data.settings.whatsapp || "";
-            }
-        } catch (e) {
-            alert("تعذر الاتصال بـ API المتجر. تأكد من صحة الرابط.");
-        }
-    }
+function askText(id, title) {
+  const el = document.getElementById(id);
+  const res = prompt(title, el.value);
+  if (res !== null) el.value = res.trim();
+}
 
-    function renderLicenses() {
-        const tbody = document.getElementById('licensesTable');
-        tbody.innerHTML = "";
-        allLicenses.forEach(l => {
-            const active = l.is_active == 1;
-            tbody.innerHTML += `<tr>
-                <td><span class="code-text">${l.code}</span></td>
-                <td><strong>${l.teacher_name || 'غير مفعل بعد'}</strong><br><small style="color:#64748b">${l.site_name || ''}</small></td>
-                <td>${l.plan_type || 'دائمي'}<br><small>${l.expires_at || ''}</small></td>
-                <td><span class="badge ${active ? 'badge-active' : 'badge-banned'}">${active ? 'نشط' : 'محظور'}</span></td>
-                <td>
-                    <button class="btn btn-gray btn-sm" onclick="copyText('${l.code}')">نسخ</button>
-                    <button class="btn ${active ? 'btn-danger' : 'btn-success'} btn-sm" onclick="postAction('toggle_code', {id:${l.id}, is_active:${!active}})">${active ? 'حظر' : 'تفعيل'}</button>
-                    <button class="btn btn-warning btn-sm" onclick="postAction('reset_device', {id:${l.id}})">فك الهاتف</button>
-                    <button class="btn btn-danger btn-sm" onclick="if(confirm('حذف نهائي؟')) postAction('delete_code', {id:${l.id}})">حذف</button>
-                </td>
-            </tr>`;
-        });
-    }
+function draw() {
+  localStorage.setItem('c12_pro', JSON.stringify(d));
+  const bar = document.getElementById('topBar');
+  if (!d.ad || d.ad.trim() === "") {
+    bar.style.display = 'none';
+  } else {
+    bar.style.display = 'block';
+    document.getElementById('ad').textContent = d.ad;
+  }
+  document.getElementById('adInp').value = d.ad;
+  
+  const g = document.getElementById('grid');
+  if (d.apps.length === 0) {
+    g.innerHTML = '<div style="grid-column:1/-1;text-align:center;color:#64748b;padding:50px 15px;background:#0f172a;border-radius:16px;border:1px dashed #1e293b">المعرض فارغ حالياً.<br><br>اضغط <b>5 مرات</b> على شعار <b>CODE 12</b> بالأعلى لفتح لوحة التحكم وإضافة تطبيقاتك.</div>';
+    return;
+  }
 
-    async function generateCode() {
-        const code = document.getElementById('newCodeInput').value.trim();
-        const plan_type = document.getElementById('planTypeInput').value;
-        const expires_at = document.getElementById('expiresInput').value;
-        if (!code) return alert("اكتب الكود");
-        await postAction('generate_code', { code, plan_type, expires_at });
-        randomCode();
-    }
+  g.innerHTML = '';
+  const isAdm = document.getElementById('adm').style.display === 'block';
 
-    async function saveSettings() {
-        await postAction('update_settings', {
-            site_name: document.getElementById('siteNameInput').value,
-            teacher_name: document.getElementById('teacherNameInput').value,
-            whatsapp: document.getElementById('whatsappInput').value
-        });
-        alert("تم حفظ الإعدادات بنجاح!");
-    }
+  d.apps.forEach((a, i) => {
+    const msg = encodeURIComponent(`مرحباً مهندس علوش، أرغب بشراء تطبيق: (${a.n}) بسعر (${a.p})`);
+    g.innerHTML += `
+    <div class="card">
+      <div>
+        <div class="top">
+          <div class="dots">
+            <span class="dot" style="background:#ef4444"></span>
+            <span class="dot" style="background:#f59e0b"></span>
+            <span class="dot" style="background:#10b981"></span>
+          </div>
+          <span class="price">${a.p}</span>
+        </div>
+        <div class="img-wrap">
+          <img src="${a.img}" class="img" alt="${a.n}">
+        </div>
+        <div class="title">${a.n}</div>
+      </div>
+      <div>
+        <div class="btns">
+          <button onclick="openPreview('${a.n}','${a.u}','${WA_URL}?text=${msg}')" class="btn btn-view">👁️ تصفح</button>
+          <a href="${a.u}" target="_blank" onclick="alert('لتثبيت التطبيق على جهازك:\\nاضغط النقاط الثلاث (⋮) في المتصفح ثم اختر (تثبيت التطبيق) أو (الإضافة إلى الشاشة الرئيسية).')" class="btn btn-inst">📲 تثبيت</a>
+          <a href="${WA_URL}?text=${msg}" target="_blank" class="btn btn-buy">🛒 شراء</a>
+        </div>
+        ${isAdm ? `
+        <div class="admin-actions">
+          <button onclick="triggerChangeImg(${i})" class="btn" style="background:#d97706;flex:1;padding:8px">🖼️ الصورة</button>
+          <button onclick="changePrice(${i})" class="btn" style="background:#0284c7;flex:1;padding:8px">💰 السعر</button>
+          <button onclick="deleteApp(${i})" class="btn" style="background:#e11d48;flex:1;padding:8px">🗑️ حذف</button>
+        </div>` : ''}
+      </div>
+    </div>`;
+  });
+}
 
-    async function postAction(action, payload) {
-        payload.pass = PASS;
-        const res = await fetch(`${API_URL}?action=${action}`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(payload)
-        });
-        const data = await res.json();
-        if (data.success) loadAllData();
-        else alert("حدث خطأ أثناء التنفيذ");
-    }
+function openPreview(name, url, buyUrl) {
+  document.getElementById('previewTitle').textContent = name;
+  document.getElementById('previewFrame').src = url;
+  document.getElementById('previewBuyBtn').href = buyUrl;
+  document.getElementById('previewBox').style.display = 'flex';
+}
 
-    function copyText(t) { navigator.clipboard.writeText(t); alert("تم النسخ: " + t); }
+function closePreview() {
+  document.getElementById('previewBox').style.display = 'none';
+  document.getElementById('previewFrame').src = '';
+}
 
-    function exportCSV() {
-        let csv = "\uFEFFالكود,المدرس,المتجر,الاشتراك,الحالة\n";
-        allLicenses.forEach(l => {
-            csv += `"${l.code}","${l.teacher_name || ''}","${l.site_name || ''}","${l.plan_type || ''}","${l.is_active == 1 ? 'نشط' : 'محظور'}"\n`;
-        });
-        const a = document.createElement("a");
-        a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
-        a.download = "code12_licenses.csv";
-        a.click();
-    }
+let c = 0, tmr;
+document.getElementById('logo').onclick = () => {
+  c++; clearTimeout(tmr);
+  tmr = setTimeout(() => c = 0, 2000);
+  if (c >= 5) {
+    c = 0;
+    const pass = prompt('أدخل الرمز السري للإدارة:');
+    if (pass === '112233') toggleAdm(true);
+    else if (pass !== null) alert('الرمز غير صحيح!');
+  }
+};
+
+function toggleAdm(show) {
+  document.getElementById('adm').style.display = show ? 'block' : 'none';
+  document.getElementById('marqueeMove').style.animationPlayState = show ? 'paused' : 'running';
+  draw();
+}
+
+function saveAd() {
+  d.ad = document.getElementById('adInp').value.trim();
+  draw();
+  alert('✅ تم حفظ الشريط الإعلاني!');
+}
+
+function clearAd() {
+  if (confirm('هل تريد مسح وإخفاء الشريط الإعلاني؟')) {
+    d.ad = "";
+    document.getElementById('adInp').value = "";
+    draw();
+  }
+}
+
+function processImage(file, callback) {
+  const r = new FileReader();
+  r.onload = e => {
+    const img = new Image();
+    img.onload = () => {
+      const cv = document.createElement('canvas');
+      cv.width = 600; cv.height = 600;
+      cv.getContext('2d').drawImage(img, 0, 0, 600, 600);
+      callback(cv.toDataURL('image/jpeg', 0.85));
+    };
+    img.src = e.target.result;
+  };
+  r.readAsDataURL(file);
+}
+
+function previewFile(inp) {
+  if (!inp.files || !inp.files[0]) return;
+  document.getElementById('fileLabel').textContent = "⏳ جاري تجهيز الصورة...";
+  processImage(inp.files[0], (base64) => {
+    selectedBase64 = base64;
+    document.getElementById('fileLabel').textContent = "✅ تم اختيار الصورة: " + inp.files[0].name;
+    document.getElementById('fileLabel').style.borderColor = "#10b981";
+    document.getElementById('fileLabel').style.color = "#10b981";
+  });
+}
+
+function publishApp() {
+  const n = document.getElementById('nInp').value.trim();
+  const p = document.getElementById('pInp').value.trim();
+  const u = document.getElementById('uInp').value.trim();
+  if (!n || !p || !u) return alert('⚠️ يرجى كتابة اسم التطبيق، السعر، والرابط أولاً!');
+  if (!selectedBase64) return alert('⚠️ اضغط على المستطيل الأزرق لاختيار صورة من الاستوديو!');
+
+  d.apps.unshift({ n, p, u, img: selectedBase64 });
+  document.getElementById('nInp').value = '';
+  document.getElementById('pInp').value = '';
+  document.getElementById('uInp').value = '';
+  document.getElementById('fInp').value = '';
+  selectedBase64 = '';
+  const lbl = document.getElementById('fileLabel');
+  lbl.textContent = "🖼️ اضغط هنا لاختيار صورة التطبيق من الاستوديو";
+  lbl.style.borderColor = "#38bdf8";
+  lbl.style.color = "#38bdf8";
+  draw();
+  alert('🎉 تم نشر التطبيق في المعرض بنجاح!');
+}
+
+function triggerChangeImg(i) { editIndex = i; document.getElementById('editImgInp').click(); }
+
+function applyNewImg(inp) {
+  if (!inp.files || !inp.files[0] || editIndex === -1) return;
+  processImage(inp.files[0], (base64) => {
+    d.apps[editIndex].img = base64;
+    inp.value = ''; editIndex = -1; draw();
+    alert('✅ تم تغيير الصورة بنجاح!');
+  });
+}
+
+function changePrice(i) {
+  const newP = prompt('السعر الجديد بالدينار العراقي:', d.apps[i].p);
+  if (newP && newP.trim()) { d.apps[i].p = newP.trim(); draw(); }
+}
+
+function deleteApp(i) {
+  if (confirm('حذف هذا التطبيق؟')) { d.apps.splice(i, 1); draw(); }
+}
+
+draw();
 </script>
 </body>
 </html>
