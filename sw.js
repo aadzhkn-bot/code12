@@ -1,4 +1,4 @@
-const CACHE_NAME = 'code12-v3';
+const CACHE_NAME = 'code12-final-v20';
 const FILES = ['./', './index.html', './manifest.json'];
 
 self.addEventListener('install', e => {
