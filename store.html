@@ -3,6 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0f172a">
+    <link rel="manifest" href='data:application/manifest+json,{"name":"شركة كود 12 للبرمجيات","short_name":"CODE 12","start_url":"https://github.io","display":"standalone","background_color":"#0b1120","theme_color":"#0b1120","icons":[{"src":"https://flaticon.com","sizes":"512x512","type":"image/png","purpose":"any maskable"}]}'>
     <title>منصة وتطبيقات Code 12 للبرمجيات</title>
     <link href="https://googleapis.com" rel="stylesheet">
     <style>
@@ -13,8 +15,6 @@
         }
         * { box-sizing: border-box; font-family: 'Cairo', sans-serif; margin: 0; padding: 0; }
         body { background-color: var(--bg); color: var(--text); min-height: 100vh; }
-
-        /* شريط الإعلان المتحرك */
         .promo-bar {
             background: linear-gradient(90deg, #2563eb, #10b981);
             color: white; padding: 10px 16px; text-align: center;
@@ -25,10 +25,7 @@
             background: rgba(255,255,255,0.2); color: white;
             padding: 3px 12px; border-radius: 20px; text-decoration: none; font-size: 0.8rem;
         }
-
         .container { max-width: 1100px; margin: 0 auto; padding: 20px; }
-
-        /* الهيدر */
         .navbar {
             display: flex; justify-content: space-between; align-items: center;
             padding-bottom: 20px; border-bottom: 1px solid var(--border); margin-bottom: 30px;
@@ -42,17 +39,11 @@
             background: var(--card); color: var(--muted); border: 1px solid var(--border);
             padding: 8px 14px; border-radius: 10px; cursor: pointer; font-size: 0.85rem;
         }
-
-        /* شبكة التطبيقات */
-        .apps-grid {
-            display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px;
-        }
+        .apps-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
         .app-card {
             background: var(--card); border: 1px solid var(--border); border-radius: 18px;
             padding: 22px; display: flex; flex-direction: column; justify-content: space-between;
-            transition: transform 0.2s;
         }
-        .app-card:hover { transform: translateY(-4px); border-color: var(--primary); }
         .app-icon {
             width: 56px; height: 56px; border-radius: 14px; background: rgba(59, 130, 246, 0.15);
             color: var(--primary); display: flex; align-items: center; justify-content: center;
@@ -68,34 +59,27 @@
         .btn-accent { background: var(--accent); }
         .btn-danger { background: var(--danger); }
         .btn-sm { padding: 6px 12px; font-size: 0.8rem; width: auto; display: inline-block; }
-
-        /* لوحة الإدارة المنبثقة */
         .admin-panel {
             background: #1e293b; border: 2px solid var(--primary); border-radius: 18px;
             padding: 24px; margin-bottom: 30px;
         }
-        .admin-section {
-            background: var(--bg); padding: 16px; border-radius: 12px; margin-bottom: 16px;
-        }
+        .admin-section { background: var(--bg); padding: 16px; border-radius: 12px; margin-bottom: 16px; }
         .admin-section h3 { font-size: 1rem; margin-bottom: 12px; color: var(--primary); }
         .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-bottom: 10px; }
         input, select {
-            width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border);
-            background: var(--card); color: white; outline: none;
+            width: 100%; padding: 12px; border-radius: 8px; border: 1px solid var(--border);
+            background: var(--card); color: white; outline: none; font-size: 16px;
         }
         .hidden { display: none !important; }
     </style>
 </head>
 <body>
-
-<!-- شريط الإعلان المتحرك -->
 <div id="promoBar" class="promo-bar">
     <span id="promoText">🚀 أهلاً بكم في منصة Code 12 للأنظمة والتطبيقات التعليمية الذكية</span>
-    <a id="promoLink" href="https://pages.dev" target="_blank">تصفح الآن</a>
+    <a id="promoLink" href="./index.html">الرئيسية</a>
 </div>
 
 <div class="container">
-    <!-- الهيدر -->
     <div class="navbar">
         <div class="brand">
             <div class="brand-logo">C12</div>
@@ -104,20 +88,30 @@
                 <p style="font-size: 0.8rem; color: var(--muted);">الحلول الذكية للمدارس والأساتذة</p>
             </div>
         </div>
-        <button class="admin-trigger" onclick="toggleAdmin()">⚙️ إدارة المتجر</button>
+        <div style="display:flex; gap:8px;">
+            <a href="./index.html" class="admin-trigger" style="text-decoration:none; color:#38bdf8;">🏠 الرئيسية</a>
+            <button class="admin-trigger" onclick="toggleAdmin()">⚙️ إدارة المتجر</button>
+        </div>
     </div>
 
-    <!-- لوحة التحكم السرية للمدير -->
+    <div id="loginBox" class="admin-panel hidden" style="max-width:400px; margin:0 auto 24px; text-align:center;">
+        <h3 style="margin-bottom:12px; color:#38bdf8;">🔐 أدخل رمز إدارة المتجر</h3>
+        <input type="text" id="storePinInp" placeholder="اكتب الرمز السري هنا" style="text-align:center; margin-bottom:12px;">
+        <div style="display:flex; gap:8px;">
+            <button class="btn" onclick="verifyStoreAdmin()">دخول</button>
+            <button class="btn btn-danger" onclick="document.getElementById('loginBox').classList.add('hidden')">إلغاء</button>
+        </div>
+    </div>
+
     <div id="adminPanel" class="admin-panel hidden">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; flex-wrap:wrap; gap:8px;">
             <h2 style="font-size:1.2rem;">🛠️ لوحة تحكم واجهة التطبيقات</h2>
             <div>
-                <a href="./index.html" class="btn btn-accent btn-sm">🔑 الذهاب للوحة الأكواد</a>
+                <a href="./code12.html" class="btn btn-accent btn-sm">🔑 لوحة الأكواد</a>
                 <button class="btn btn-danger btn-sm" onclick="toggleAdmin()">إغلاق</button>
             </div>
         </div>
 
-        <!-- التحكم بشريط الإعلان -->
         <div class="admin-section">
             <h3>📢 التحكم بشريط الإعلان العلوي</h3>
             <div class="form-row">
@@ -131,7 +125,6 @@
             <button class="btn btn-sm" onclick="savePromo()">حفظ الإعلان</button>
         </div>
 
-        <!-- إضافة تطبيق جديد -->
         <div class="admin-section">
             <h3>➕ إضافة تطبيق أو منصة جديدة للعرض</h3>
             <div class="form-row">
@@ -146,12 +139,14 @@
         </div>
     </div>
 
-    <!-- قسم عرض التطبيقات -->
     <h2 style="margin-bottom: 18px; font-size: 1.2rem;">📱 تطبيقاتنا ومنصاتنا المعتمدة</h2>
     <div id="appsGrid" class="apps-grid"></div>
 </div>
-
 <script>
+    if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js').then(r => r.update());
+    }
+
     const ADMIN_PASS = "112233";
     let isLogged = false;
 
@@ -161,20 +156,20 @@
             icon: "📚",
             title: "متجر الملازم الدراسية",
             desc: "منصة متكاملة لعرض وطلب الملازم الدراسية للطلاب مع لوحة تحكم خاصة لكل أستاذ.",
-            url: "https://pages.dev"
+            url: "./index.html"
         },
         {
             id: 2,
             icon: "🔑",
             title: "نظام إدارة الأكواد والاشتراكات",
             desc: "لوحة تحكم شركة Code 12 لتوليد أكواد التفعيل وإدارة اشتراكات المدرسين والأجهزة.",
-            url: "./index.html"
+            url: "./code12.html"
         }
     ];
 
     let storeData = JSON.parse(localStorage.getItem('code12_store_ui')) || {
         promoText: "🚀 أهلاً بكم في منصة Code 12 للأنظمة والتطبيقات التعليمية الذكية",
-        promoLink: "https://pages.dev",
+        promoLink: "./index.html",
         promoActive: "1",
         apps: defaultApps
     };
@@ -198,38 +193,41 @@
         const grid = document.getElementById('appsGrid');
         grid.innerHTML = "";
         storeData.apps.forEach(app => {
-            const delBtn = isLogged ? `<button class="btn btn-danger btn-sm" style="margin-top:8px; width:100%;" onclick="deleteApp(${app.id})">🗑️ حذف التطبيق</button>` : "";
-            grid.innerHTML += `
-                <div class="app-card">
-                    <div>
-                        <div class="app-icon">${app.icon || '📱'}</div>
-                        <div class="app-title">${app.title}</div>
-                        <div class="app-desc">${app.desc}</div>
-                    </div>
-                    <div>
-                        <a href="${app.url}" target="_blank" class="btn">فتح / تحميل التطبيق ↗</a>
-                        ${delBtn}
-                    </div>
-                </div>
-            `;
+            const delBtn = isLogged ? '<button class="btn btn-danger btn-sm" style="margin-top:8px; width:100%;" onclick="deleteApp(' + app.id + ')">🗑️ حذف التطبيق</button>' : '';
+            grid.innerHTML += '<div class="app-card"><div><div class="app-icon">' + (app.icon || '📱') + '</div><div class="app-title">' + app.title + '</div><div class="app-desc">' + app.desc + '</div></div><div><a href="' + app.url + '" class="btn">فتح التطبيق ↗</a>' + delBtn + '</div></div>';
         });
     }
 
     function toggleAdmin() {
         const panel = document.getElementById('adminPanel');
+        const loginBox = document.getElementById('loginBox');
         if (!panel.classList.contains('hidden')) {
             panel.classList.add('hidden');
             return;
         }
         if (!isLogged) {
-            const p = prompt("أدخل رمز إدارة المتجر:");
-            if (p !== ADMIN_PASS) return alert("رمز خاطئ!");
-            isLogged = true;
+            document.getElementById('storePinInp').value = "";
+            loginBox.classList.remove('hidden');
+            return;
         }
+        openAdminControls();
+    }
+
+    function verifyStoreAdmin() {
+        if (document.getElementById('storePinInp').value.trim() === ADMIN_PASS) {
+            isLogged = true;
+            document.getElementById('loginBox').classList.add('hidden');
+            openAdminControls();
+        } else {
+            alert("رمز خاطئ!");
+        }
+    }
+
+    function openAdminControls() {
         document.getElementById('inPromoText').value = storeData.promoText;
         document.getElementById('inPromoLink').value = storeData.promoLink;
         document.getElementById('inPromoActive').value = storeData.promoActive;
-        panel.classList.remove('hidden');
+        document.getElementById('adminPanel').classList.remove('hidden');
         renderStore();
     }
 
