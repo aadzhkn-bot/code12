@@ -3,272 +3,187 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>لوحة التحكم الموحدة - إدارة الأكواد والمدرسين</title>
-    <link href="https://googleapis.com" rel="stylesheet">
+    <meta name="theme-color" content="#2563eb">
+    <link rel="manifest" href='data:application/manifest+json,{"name":"شركة كود 12 للبرمجيات","short_name":"CODE 12","start_url":"https://github.io","display":"standalone","background_color":"#0b1120","theme_color":"#0b1120","icons":[{"src":"https://flaticon.com","sizes":"512x512","type":"image/png","purpose":"any maskable"}]}'>
+    <title>لوحة التحكم الموحدة - Code12</title>
     <style>
         :root {
-            --primary: #2563eb;
-            --primary-dark: #1d4ed8;
-            --bg: #f8fafc;
-            --card: #ffffff;
-            --text: #0f172a;
-            --muted: #64748b;
-            --border: #e2e8f0;
-            --success: #10b981;
-            --danger: #ef4444;
+            --primary: #2563eb; --primary-dark: #1d4ed8; --bg: #0f172a;
+            --card: #1e293b; --text: #f8fafc; --muted: #94a3b8;
+            --border: #334155; --success: #10b981; --danger: #ef4444;
         }
-        * { box-sizing: border-box; font-family: 'Cairo', sans-serif; margin: 0; padding: 0; }
-        body { background-color: var(--bg); color: var(--text); padding: 16px; }
+        * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; margin: 0; padding: 0; }
+        body { background-color: var(--bg); color: var(--text); padding: 16px; min-height: 100vh; }
         .container { max-width: 1100px; margin: 0 auto; }
-        
-        /* Header */
         .header {
             background: linear-gradient(135deg, var(--primary), var(--primary-dark));
-            color: white;
-            padding: 24px;
-            border-radius: 16px;
-            margin-bottom: 24px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 12px;
-            box-shadow: 0 10px 15px -3px rgba(37, 99, 235, 0.2);
+            color: white; padding: 20px; border-radius: 16px; margin-bottom: 20px;
+            display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
         }
-        .header h1 { font-size: 1.5rem; font-weight: 800; }
-        .header p { font-size: 0.9rem; opacity: 0.9; }
-
-        /* Stats Grid */
-        .stats-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-            gap: 16px;
-            margin-bottom: 24px;
+        .header h1 { font-size: 1.4rem; font-weight: 800; }
+        .nav-links { display: flex; gap: 8px; }
+        .nav-btn {
+            background: rgba(255,255,255,0.15); color: white; text-decoration: none;
+            padding: 8px 14px; border-radius: 10px; font-size: 0.85rem; font-weight: bold;
         }
-        .stat-card {
-            background: var(--card);
-            padding: 20px;
-            border-radius: 14px;
-            border: 1px solid var(--border);
-            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
-        }
-        .stat-card h3 { font-size: 0.9rem; color: var(--muted); margin-bottom: 8px; }
-        .stat-card .value { font-size: 1.8rem; font-weight: 800; color: var(--primary); }
-
-        /* Form Section */
-        .panel {
-            background: var(--card);
-            padding: 24px;
-            border-radius: 16px;
-            border: 1px solid var(--border);
-            margin-bottom: 24px;
-        }
-        .panel-title { font-size: 1.15rem; font-weight: 700; margin-bottom: 16px; border-bottom: 2px solid var(--bg); padding-bottom: 10px; }
-        .form-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 14px;
-            align-items: end;
-        }
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 20px; }
+        .stat-card { background: var(--card); padding: 18px; border-radius: 14px; border: 1px solid var(--border); }
+        .stat-card h3 { font-size: 0.85rem; color: var(--muted); margin-bottom: 6px; }
+        .stat-card .value { font-size: 1.6rem; font-weight: 800; color: #38bdf8; }
+        .panel { background: var(--card); padding: 20px; border-radius: 16px; border: 1px solid var(--border); margin-bottom: 20px; }
+        .panel-title { font-size: 1.1rem; font-weight: 700; margin-bottom: 16px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+        .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; align-items: end; }
         .input-group label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 6px; color: var(--muted); }
-        .input-group input, .input-group select {
-            width: 100%;
-            padding: 10px 14px;
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            font-size: 0.95rem;
-            outline: none;
-            transition: 0.2s;
+        .input-group input {
+            width: 100%; padding: 12px; border: 1px solid var(--border); border-radius: 10px;
+            font-size: 16px; background: var(--bg); color: white; outline: none;
         }
-        .input-group input:focus, .input-group select:focus { border-color: var(--primary); }
-        
-        .btn {
-            background: var(--primary);
-            color: white;
-            border: none;
-            padding: 11px 20px;
-            border-radius: 10px;
-            font-weight: 700;
-            cursor: pointer;
-            transition: 0.2s;
-            width: 100%;
-        }
-        .btn:hover { background: var(--primary-dark); }
-        .btn-copy { background: #e2e8f0; color: var(--text); padding: 5px 10px; font-size: 0.8rem; width: auto; }
-        .btn-delete { background: #fee2e2; color: var(--danger); padding: 5px 10px; font-size: 0.8rem; width: auto; }
-
-        /* Table */
+        .btn { background: var(--primary); color: white; border: none; padding: 12px 20px; border-radius: 10px; font-weight: 700; cursor: pointer; width: 100%; font-size: 0.95rem; }
+        .btn-copy { background: #334155; color: white; padding: 6px 12px; font-size: 0.8rem; width: auto; margin-left: 4px; }
+        .btn-delete { background: rgba(239,68,68,0.2); color: #fca5a5; padding: 6px 12px; font-size: 0.8rem; width: auto; }
         .table-responsive { overflow-x: auto; }
         table { width: 100%; border-collapse: collapse; text-align: right; }
-        th, td { padding: 12px 14px; border-bottom: 1px solid var(--border); font-size: 0.9rem; }
+        th, td { padding: 12px; border-bottom: 1px solid var(--border); font-size: 0.9rem; white-space: nowrap; }
         th { background-color: var(--bg); font-weight: 700; color: var(--muted); }
-        .code-badge {
-            background: #eff6ff;
-            color: var(--primary);
-            padding: 4px 10px;
-            border-radius: 6px;
-            font-family: monospace;
-            font-weight: 700;
-            font-size: 0.95rem;
-            letter-spacing: 1px;
-        }
+        .code-badge { background: rgba(56,189,248,0.15); color: #38bdf8; padding: 4px 10px; border-radius: 6px; font-family: monospace; font-weight: 700; letter-spacing: 1px; }
     </style>
 </head>
 <body>
-
 <div class="container">
     <div class="header">
         <div>
             <h1>لوحة التحكم الموحدة (Code12)</h1>
-            <p>إدارة المدرسين وتوليد أكواد التفعيل الفورية</p>
+            <p style="font-size: 0.85rem; opacity: 0.9;">إدارة المدرسين وتوليد أكواد التفعيل الفورية</p>
         </div>
-        <div id="clock" style="font-weight: 700; font-size: 0.95rem;"></div>
+        <div class="nav-links">
+            <a href="./index.html" class="nav-btn">🏠 الرئيسية</a>
+            <a href="./store.html" class="nav-btn">🛒 المتجر</a>
+        </div>
     </div>
 
-    <!-- الإحصائيات -->
     <div class="stats-grid">
-        <div class="stat-card">
-            <h3>إجمالي الأكواد المُنشأة</h3>
-            <div class="value" id="totalCodes">0</div>
-        </div>
-        <div class="stat-card">
-            <h3>المدرسين النشطين</h3>
-            <div class="value" id="totalTeachers">0</div>
-        </div>
-        <div class="stat-card">
-            <h3>حالة النظام</h3>
-            <div class="value" style="color: var(--success); font-size: 1.3rem;">متصل وجاهز ●</div>
-        </div>
+        <div class="stat-card"><h3>إجمالي الأكواد</h3><div class="value" id="totalCodes">0</div></div>
+        <div class="stat-card"><h3>المدرسين</h3><div class="value" id="totalTeachers">0</div></div>
+        <div class="stat-card"><h3>حالة النظام</h3><div class="value" id="netStat" style="color: var(--success); font-size: 1.1rem;">متصل وجاهز ●</div></div>
     </div>
 
-    <!-- نموذج توليد كود جديد -->
     <div class="panel">
         <div class="panel-title">توليد كود تفعيل جديد</div>
         <div class="form-grid">
-            <div class="input-group">
-                <label>اسم المدرس / الجهة</label>
-                <input type="text" id="teacherName" placeholder="مثال: أ. محمد علي">
-            </div>
-            <div class="input-group">
-                <label>المادة / القسم</label>
-                <input type="text" id="subjectName" placeholder="مثال: الفيزياء - السادس العلمي">
-            </div>
-            <div class="input-group">
-                <label>عدد الأكواد المطلوبة</label>
-                <input type="number" id="codeCount" value="1" min="1" max="50">
-            </div>
-            <div class="input-group">
-                <button class="btn" onclick="generateCodes()">+ توليد وحفظ الأكواد</button>
-            </div>
+            <div class="input-group"><label>اسم المدرس / الجهة</label><input type="text" id="teacherName" placeholder="مثال: أ. محمد علي"></div>
+            <div class="input-group"><label>المادة / القسم</label><input type="text" id="subjectName" placeholder="مثال: الفيزياء - السادس العلمي"></div>
+            <div class="input-group"><label>عدد الأكواد</label><input type="number" id="codeCount" value="1" min="1" max="100"></div>
+            <div class="input-group"><button class="btn" id="generateBtn">+ توليد وحفظ الأكواد</button></div>
         </div>
     </div>
 
-    <!-- جدول الأكواد -->
     <div class="panel">
         <div class="panel-title">سجل الأكواد المُنشأة</div>
         <div class="table-responsive">
             <table>
                 <thead>
-                    <tr>
-                        <th>الكود</th>
-                        <th>المدرس</th>
-                        <th>المادة / القسم</th>
-                        <th>تاريخ الإنشاء</th>
-                        <th>إجراءات</th>
-                    </tr>
+                    <tr><th>الكود</th><th>المدرس</th><th>المادة / القسم</th><th>تاريخ الإنشاء</th><th>إجراءات</th></tr>
                 </thead>
-                <tbody id="codesTableBody">
-                    <!-- البيانات تضاف هنا تلقائياً -->
-                </tbody>
+                <tbody id="codesTableBody"></tbody>
             </table>
         </div>
     </div>
 </div>
 
 <script>
+    if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js').then(r => r.update());
+    }
+
     let codesList = JSON.parse(localStorage.getItem('code12_data')) || [];
 
-    function updateClock() {
-        const now = new Date();
-        document.getElementById('clock').innerText = now.toLocaleDateString('ar-IQ', { weekday: 'long', year: 'numeric', month: 'short', day: 'numeric' });
-    }
-    setInterval(updateClock, 1000);
-    updateClock();
-
-    function createRandomCode() {
+    function createSecureCode() {
         const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        const array = new Uint32Array(6);
+        crypto.getRandomValues(array);
         let code = 'C12-';
-        for (let i = 0; i < 6; i++) {
-            code += chars.charAt(Math.floor(Math.random() * chars.length));
-        }
+        for (let i = 0; i < 6; i++) code += chars[array[i] % chars.length];
         return code;
     }
 
-    function generateCodes() {
-        const teacher = document.getElementById('teacherName').value.trim();
-        const subject = document.getElementById('subjectName').value.trim();
-        const count = parseInt(document.getElementById('codeCount').value) || 1;
+    document.getElementById('generateBtn').addEventListener('click', () => {
+        const tInp = document.getElementById('teacherName');
+        const sInp = document.getElementById('subjectName');
+        const cInp = document.getElementById('codeCount');
 
-        if (!teacher || !subject) {
-            alert('يرجى إدخال اسم المدرس والمادة أولاً');
-            return;
-        }
+        const teacher = tInp.value.trim();
+        const subject = sInp.value.trim();
+        const count = Math.min(Math.max(parseInt(cInp.value) || 1, 1), 100);
+
+        if (!teacher || !subject) return alert('يرجى إدخال اسم المدرس والمادة أولاً');
 
         const date = new Date().toLocaleDateString('ar-IQ');
+        const newItems = [];
         for (let i = 0; i < count; i++) {
-            codesList.unshift({
-                id: Date.now() + i,
-                code: createRandomCode(),
-                teacher: teacher,
-                subject: subject,
-                date: date
-            });
+            newItems.push({ id: crypto.randomUUID(), code: createSecureCode(), teacher, subject, date });
         }
 
+        codesList = [...newItems, ...codesList];
         saveAndRender();
-        document.getElementById('teacherName').value = '';
-        document.getElementById('subjectName').value = '';
-    }
-
-    function copyCode(code) {
-        navigator.clipboard.writeText(code);
-        alert('تم نسخ الكود: ' + code);
-    }
-
-    function deleteCode(id) {
-        codesList = codesList.filter(item => item.id !== id);
-        saveAndRender();
-    }
+        tInp.value = '';
+        sInp.value = '';
+    });
 
     function saveAndRender() {
         localStorage.setItem('code12_data', JSON.stringify(codesList));
         const tbody = document.getElementById('codesTableBody');
-        tbody.innerHTML = '';
-
+        const fragment = document.createDocumentFragment();
         const uniqueTeachers = new Set();
 
         codesList.forEach(item => {
             uniqueTeachers.add(item.teacher);
-            tbody.innerHTML += `
-                <tr>
-                    <td><span class="code-badge">${item.code}</span></td>
-                    <td><strong>${item.teacher}</strong></td>
-                    <td>${item.subject}</td>
-                    <td>${item.date}</td>
-                    <td>
-                        <button class="btn btn-copy" onclick="copyCode('${item.code}')">نسخ</button>
-                        <button class="btn btn-delete" onclick="deleteCode(${item.id})">حذف</button>
-                    </td>
-                </tr>
-            `;
+            const tr = document.createElement('tr');
+
+            const tdCode = document.createElement('td');
+            const span = document.createElement('span');
+            span.className = 'code-badge';
+            span.textContent = item.code;
+            tdCode.appendChild(span);
+
+            const tdT = document.createElement('td');
+            tdT.textContent = item.teacher;
+
+            const tdS = document.createElement('td');
+            tdS.textContent = item.subject;
+
+            const tdD = document.createElement('td');
+            tdD.textContent = item.date;
+
+            const tdA = document.createElement('td');
+            const btnC = document.createElement('button');
+            btnC.className = 'btn btn-copy';
+            btnC.textContent = 'نسخ';
+            btnC.onclick = () => {
+                navigator.clipboard.writeText(item.code);
+                btnC.textContent = 'تم ✓';
+                setTimeout(() => btnC.textContent = 'نسخ', 1200);
+            };
+
+            const btnDel = document.createElement('button');
+            btnDel.className = 'btn btn-delete';
+            btnDel.textContent = 'حذف';
+            btnDel.onclick = () => {
+                codesList = codesList.filter(x => x.id !== item.id);
+                saveAndRender();
+            };
+
+            tdA.append(btnC, btnDel);
+            tr.append(tdCode, tdT, tdS, tdD, tdA);
+            fragment.appendChild(tr);
         });
 
-        document.getElementById('totalCodes').innerText = codesList.length;
-        document.getElementById('totalTeachers').innerText = uniqueTeachers.size;
+        tbody.innerHTML = '';
+        tbody.appendChild(fragment);
+        document.getElementById('totalCodes').textContent = codesList.length;
+        document.getElementById('totalTeachers').textContent = uniqueTeachers.size;
     }
 
     saveAndRender();
 </script>
-
 </body>
 </html>
