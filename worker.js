@@ -47,3 +47,4 @@ export default {
     return new Response("OK", { headers: cors });
   }
 };
+
