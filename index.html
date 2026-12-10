@@ -2,10 +2,9 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#0b1120">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="./manifest.json">
 <title>شركة كود 12 للبرمجيات وتصميم المواقع</title>
 <style>
@@ -23,8 +22,8 @@
   .section-box{background:#1e293b;padding:15px;border-radius:14px;margin-bottom:16px}
   .label{display:block;font-size:13px;color:#cbd5e1;margin-bottom:8px;font-weight:bold}
   .input-group{display:flex;gap:6px}
-  .inp{width:100%;background:#0f172a;border:1px solid #334155;border-radius:10px;padding:12px;color:#fff;font-size:16px;outline:none;transition:border-color 0.2s}
-  .inp:focus{border-color:#22d3ee;box-shadow:0 0 0 3px rgba(34,211,238,0.15)}
+  .inp{width:100%;background:#0f172a;border:1px solid #334155;border-radius:10px;padding:12px;color:#fff;font-size:16px;outline:none}
+  .inp:focus{border-color:#22d3ee}
   .file-btn{display:block;width:100%;background:#0f172a;border:2px dashed #38bdf8;color:#38bdf8;padding:16px;text-align:center;border-radius:12px;cursor:pointer;font-weight:bold;font-size:14px;margin-bottom:12px}
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:24px;max-width:1100px;margin:auto;padding:0 15px}
   .card{background:#0f172a;border:1px solid #1e293b;border-radius:20px;overflow:hidden;box-shadow:0 12px 25px rgba(0,0,0,0.5);display:flex;flex-direction:column;justify-content:space-between}
@@ -44,7 +43,7 @@
   .preview-box{position:fixed;inset:0;background:#020617;z-index:100;display:none;flex-direction:column}
   .preview-bar{background:#0f172a;padding:10px 15px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #334155}
   .custom-modal{position:fixed;inset:0;background:rgba(2,6,23,0.85);z-index:200;display:none;align-items:center;justify-content:center;padding:16px}
-  .modal-card{background:#0f172a;border:1px solid #22d3ee;border-radius:20px;padding:24px;width:100%;max-width:360px;text-align:center;box-shadow:0 20px 40px rgba(0,0,0,0.6)}
+  .modal-card{background:#0f172a;border:1px solid #22d3ee;border-radius:20px;padding:24px;width:100%;max-width:360px;text-align:center}
 </style>
 </head>
 <body>
@@ -83,7 +82,7 @@
     <label class="label" style="color:#34d399;font-size:15px">➕ إضافة تطبيق جديد للمعرض:</label>
     <input type="text" id="nInp" class="inp" style="margin-bottom:10px" placeholder="اسم التطبيق">
     <input type="text" id="pInp" class="inp" style="margin-bottom:10px" placeholder="السعر بالدينار العراقي (مثال: 150,000 د.ع)">
-    <input type="url" id="uInp" class="inp" style="margin-bottom:12px" placeholder="رابط التطبيق (https://...)">
+    <input type="text" id="uInp" class="inp" style="margin-bottom:12px" placeholder="رابط التطبيق (https://...)">
     <label for="fInp" class="file-btn" id="fileLabel">🖼️ اضغط هنا لاختيار صورة التطبيق من الاستوديو</label>
     <input type="file" id="fInp" accept="image/*" style="display:none" onchange="previewFile(this)">
     <button onclick="publishApp()" class="btn btn-inst" style="width:100%;padding:14px;font-size:15px">نشر التطبيق في المعرض الآن 🚀</button>
@@ -95,8 +94,8 @@
 <div id="pinModal" class="custom-modal">
   <div class="modal-card">
     <h3 style="color:#22d3ee;margin-bottom:12px">🔐 دخول الإدارة</h3>
-    <p style="color:#94a3b8;font-size:13px;margin-bottom:14px">أدخل الرمز السري للمتابعة</p>
-    <input type="password" id="pinInp" inputmode="numeric" class="inp" style="text-align:center;letter-spacing:4px;margin-bottom:16px" placeholder="••••••">
+    <p style="color:#94a3b8;font-size:13px;margin-bottom:14px">اضغط داخل المستطيل واكتب الرمز السري</p>
+    <input type="text" id="pinInp" autocomplete="off" class="inp" style="text-align:center;letter-spacing:4px;margin-bottom:16px;-webkit-text-security:disc" placeholder="••••••">
     <div style="display:flex;gap:10px">
       <button onclick="checkPin()" class="btn btn-buy" style="flex:1;padding:12px">دخول</button>
       <button onclick="closeModal('pinModal')" class="btn" style="background:#334155;flex:1;padding:12px">إلغاء</button>
@@ -147,12 +146,6 @@ document.getElementById('installAppBtn').onclick = async () => {
     document.getElementById('installAppHeader').style.display = 'none';
   }
 };
-
-document.querySelectorAll('.inp').forEach(inp => {
-  inp.addEventListener('focus', () => {
-    setTimeout(() => inp.scrollIntoView({ behavior: 'smooth', block: 'center' }), 300);
-  });
-});
 
 const WA_URL = ["https:/", "wa.me", "964" + "7707853914"].join("/");
 document.getElementById('topWa').href = WA_URL;
@@ -247,19 +240,17 @@ document.getElementById('logo').onclick = () => {
     const inp = document.getElementById('pinInp');
     inp.value = '';
     modal.style.display = 'flex';
-    setTimeout(() => inp.focus(), 150);
   }
 };
 
 function checkPin() {
-  const pass = document.getElementById('pinInp').value;
+  const pass = document.getElementById('pinInp').value.trim();
   if (pass === '112233') {
     closeModal('pinModal');
     toggleAdm(true);
   } else {
     alert('الرمز غير صحيح!');
     document.getElementById('pinInp').value = '';
-    document.getElementById('pinInp').focus();
   }
 }
 
@@ -276,11 +267,9 @@ function saveAd() {
 }
 
 function clearAd() {
-  if (confirm('هل تريد مسح وإخفاء الشريط الإعلاني؟')) {
-    d.ad = "";
-    document.getElementById('adInp').value = "";
-    draw();
-  }
+  d.ad = "";
+  document.getElementById('adInp').value = "";
+  draw();
 }
 
 function processImage(file, callback) {
@@ -347,7 +336,6 @@ function openPriceModal(i) {
   const inp = document.getElementById('editPriceInp');
   inp.value = d.apps[i].p;
   modal.style.display = 'flex';
-  setTimeout(() => inp.focus(), 150);
 }
 
 function saveNewPrice() {
@@ -360,7 +348,8 @@ function saveNewPrice() {
 }
 
 function deleteApp(i) {
-  if (confirm('حذف هذا التطبيق؟')) { d.apps.splice(i, 1); draw(); }
+  d.apps.splice(i, 1);
+  draw();
 }
 
 draw();
