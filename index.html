@@ -91,7 +91,6 @@
   <p class="subtitle">المنصة المتكاملة للتطبيقات والأنظمة البرمجية</p>
 </header>
 
-<!-- نافذة طلب الشراء للزبون -->
 <div id="buyModal" class="panel" style="max-width:420px; border-color:var(--green);">
   <div class="panel-head">
     <h3 style="color:var(--green);">🛒 إتمام طلب الشراء</h3>
@@ -109,7 +108,6 @@
   <button id="submitOrderBtn" onclick="submitCustomerOrder()" class="btn btn-green" style="width:100%; padding:13px;">✅ إرسال الطلب للمهندس علوش</button>
 </div>
 
-<!-- دخول الإدارة -->
 <div id="authPanel" class="panel" style="max-width:380px; text-align:center;">
   <h3 style="color:var(--cyan); margin-bottom:12px;">🔐 دخول الإدارة</h3>
   <div class="inp-wrap">
@@ -122,30 +120,25 @@
   </div>
 </div>
 
-<!-- لوحة الإدارة الرئيسية -->
 <div id="adminPanel" class="panel">
   <div class="panel-head">
     <h3 style="color:var(--cyan);">⚙️ إدارة منصة CODE 12</h3>
     <button onclick="closeAdmin()" class="btn btn-red" style="padding:6px 12px;">إغلاق ✕</button>
   </div>
 
-  <!-- زر الطلبات الواردة بعداد الإشعارات -->
   <button onclick="openOrdersPage()" class="btn btn-orders">
     <span>📥 الطلبات الواردة من الزبائن</span>
     <span id="ordersBadgeCount" class="badge-count">0</span>
   </button>
 
-  <!-- زر إدارة أكواد التحكم -->
   <button onclick="openCtrlPage()" class="btn btn-purple">🎛️ إدارة أكواد التحكم ولوحات التوليد ⬅</button>
 
-  <!-- تغيير صورة الشعار النابض -->
   <div class="sec">
     <span class="sec-title" style="color:#f59e0b;">🖼️ تغيير صورة الشعار الرئيسي:</span>
     <label for="logoFileInp" class="file-drop" style="margin-bottom:0; border-color:#f59e0b; color:#f59e0b;">اضغط هنا لاختيار صورة الشعار من الاستوديو</label>
     <input type="file" id="logoFileInp" accept="image/*" style="display:none" onchange="changeMainLogo(this)">
   </div>
 
-  <!-- تعديل الإعلان -->
   <div class="sec">
     <span class="sec-title">📢 نص الشريط الإعلاني:</span>
     <div class="inp-wrap" style="margin-bottom:0;">
@@ -155,7 +148,6 @@
     </div>
   </div>
 
-  <!-- نشر تطبيق جديد -->
   <div class="sec" style="margin-bottom:0;">
     <span class="sec-title" style="color:var(--green);">➕ إضافة تطبيق جديد للمعرض:</span>
     <div class="inp-wrap">
@@ -176,7 +168,6 @@
   </div>
 </div>
 
-<!-- صفحة سجل الطلبات الواردة -->
 <div id="ordersPanel" class="panel">
   <div class="panel-head">
     <h3 style="color:#38bdf8;">📥 سجل طلبات الشراء</h3>
@@ -185,7 +176,6 @@
   <div id="ordersListContainer"></div>
 </div>
 
-<!-- صفحة "إدارة أكواد التحكم" المنفصلة -->
 <div id="ctrlManagerPanel" class="panel">
   <div class="panel-head">
     <h3 style="color:#a78bfa;">🎛️ إدارة أكواد التحكم</h3>
@@ -340,8 +330,6 @@ async function triggerNewOrderAlert(order) {
     const options = {
       body: "الزبون: " + order.buyerName + " (" + order.buyerPhone + ")\nالتطبيق: " + order.appName,
       icon: state.logo || defaultLogoData,
-      badge: state.logo || defaultLogoData,
-      vibrate:,
       tag: "order-" + order.id,
       renotify: true,
       requireInteraction: true
@@ -684,4 +672,3 @@ setInterval(fetchFromCloud, 15000);
 </script>
 </body>
 </html>
-
