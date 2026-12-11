@@ -203,7 +203,7 @@
   <div id="kbdRows"></div>
 </div>
 <script>
-const API_URL = new Array("https:", "", "code12-78r.pages.dev", "api").join("/");
+const FB_URL = new Array("https:", "", "https://firebaseio.com", "code12_store.json").join("/");
 
 function buildDefaultLogo() {
   const cv = document.createElement('canvas');
@@ -324,7 +324,7 @@ async function triggerNewOrderAlert(order) {
 }
 async function fetchFromCloud() {
   try {
-    const res = await fetch(API_URL);
+    const res = await fetch(FB_URL);
     if (!res.ok) return;
     const cloudData = await res.json();
     if (cloudData) {
@@ -351,10 +351,10 @@ async function syncToCloud() {
   localStorage.setItem('c12_master_v4', JSON.stringify(state));
   renderAll();
   try {
-    await fetch(API_URL, {
-      method: "POST",
+    await fetch(FB_URL, {
+      method: "PUT",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ action: "sync_admin", data: state })
+      body: JSON.stringify(state)
     });
   } catch (e) {}
 }
@@ -441,27 +441,33 @@ async function submitCustomerOrder() {
   const waTarget = WA_BASE + "?text=" + encodeURIComponent(waMsg);
 
   try {
-    const res = await fetch(API_URL, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        action: "new_order",
-        buyerName,
-        buyerPhone,
-        appName: selectedOrderApp.name,
-        appPrice: selectedOrderApp.price
-      })
+    const getRes = await fetch(FB_URL);
+    const current = (await getRes.json()) || state;
+    if (!Array.isArray(current.orders)) current.orders = new Array();
+    current.orders.unshift({
+      id: Date.now(),
+      buyerName,
+      buyerPhone,
+      appName: selectedOrderApp.name,
+      appPrice: selectedOrderApp.price,
+      date: new Date().toLocaleString("ar-IQ"),
+      unread: true
     });
-    const text = await res.text();
-    let result;
-    try { result = JSON.parse(text); } catch (err) { throw new Error("رد غير صالح من السيرفر: " + text.slice(0, 60)); }
-    if (!res.ok || !result.ok) throw new Error(result.error || "خطأ سيرفر رقم " + res.status);
 
+    const putRes = await fetch(FB_URL, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(current)
+    });
+    if (!putRes.ok) throw new Error("تأكد من تفعيل Rules في Firebase");
+
+    state = current;
+    localStorage.setItem('c12_master_v4', JSON.stringify(state));
     hideEl('buyModal');
-    fetchFromCloud();
+    renderAll();
     window.location.href = waTarget;
   } catch (e) {
-    alert('السبب الدقيق للخطأ:\n' + e.message + '\n\nسيتم تحويلك للواتساب الآن لإتمام طلبك.');
+    alert('تنبيه: ' + e.message + '\nسيتم تحويلك للواتساب الآن لإتمام طلبك.');
     hideEl('buyModal');
     window.location.href = waTarget;
   } finally {
@@ -469,7 +475,6 @@ async function submitCustomerOrder() {
     btn.disabled = false;
   }
 }
-
 function openOrdersPage() {
   hideEl('miniKbd'); hideEl('adminPanel');
   document.getElementById('ordersPanel').style.display = 'block';
@@ -652,4 +657,3 @@ setInterval(fetchFromCloud, 15000);
 </script>
 </body>
 </html>
-
