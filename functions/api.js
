@@ -1,76 +1,22 @@
 export async function onRequest(context) {
   const { request, env } = context;
-  const cors = {
-    "Access-Control-Allow-Origin": "*",
-    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-    "Access-Control-Allow-Headers": "Content-Type"
-  };
-
-  if (request.method === "OPTIONS") {
-    return new Response(null, { headers: cors });
-  }
-
+  const h = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "GET,POST,OPTIONS", "Access-Control-Allow-Headers": "Content-Type", "Content-Type": "application/json" };
+  if (request.method === "OPTIONS") return new Response(null, { headers: h });
   try {
-    if (!env.DB) {
-      return new Response(JSON.stringify({ ok: false, error: "يرجى ربط قاعدة البيانات DB من إعدادات Cloudflare" }), {
-        status: 200,
-        headers: { ...cors, "Content-Type": "application/json" }
-      });
-    }
-
     await env.DB.prepare("CREATE TABLE IF NOT EXISTS store (id TEXT PRIMARY KEY, json TEXT)").run();
-
-    if (request.method === "GET") {
-      const row = await env.DB.prepare("SELECT json FROM store WHERE id = 'main'").first();
-      const data = row ? JSON.parse(row.json) : {
-        ad: "شركة كود 12 للبرمجيات وتصميم المواقع بإدارة المهندس علوش 07707853914",
-        logo: "",
-        apps: [],
-        ctrlBtns: [],
-        orders: []
-      };
-      return new Response(JSON.stringify(data), {
-        headers: { ...cors, "Content-Type": "application/json" }
-      });
-    }
-
+    const row = await env.DB.prepare("SELECT json FROM store WHERE id = 'main'").first();
+    let cur = row ? JSON.parse(row.json) : { ad: "شركة كود 12 للبرمجيات", logo: "", apps: [], ctrlBtns: [], orders: [] };
+    if (request.method === "GET") return new Response(JSON.stringify(cur), { headers: h });
     if (request.method === "POST") {
-      const body = await request.json();
-      const row = await env.DB.prepare("SELECT json FROM store WHERE id = 'main'").first();
-      let current = row ? JSON.parse(row.json) : {
-        ad: "شركة كود 12 للبرمجيات وتصميم المواقع بإدارة المهندس علوش 07707853914",
-        logo: "",
-        apps: [],
-        ctrlBtns: [],
-        orders: []
-      };
-
-      if (body.action === "new_order") {
-        if (!current.orders) current.orders = [];
-        current.orders.unshift({
-          id: Date.now(),
-          buyerName: body.buyerName,
-          buyerPhone: body.buyerPhone,
-          appName: body.appName,
-          appPrice: body.appPrice,
-          date: new Date().toLocaleString("ar-IQ"),
-          unread: true
-        });
-      } else if (body.action === "sync_admin") {
-        current = { ...current, ...body.data };
-      }
-
-      await env.DB.prepare("INSERT OR REPLACE INTO store (id, json) VALUES ('main', ?)").bind(JSON.stringify(current)).run();
-      return new Response(JSON.stringify({ ok: true, data: current }), {
-        headers: { ...cors, "Content-Type": "application/json" }
-      });
+      const b = await request.json();
+      if (b.action === "new_order") {
+        if (!cur.orders) cur.orders = [];
+        cur.orders.unshift({ id: Date.now(), buyerName: b.buyerName, buyerPhone: b.buyerPhone, appName: b.appName, appPrice: b.appPrice, date: new Date().toLocaleString("ar-IQ"), unread: true });
+      } else if (b.action === "sync_admin") { cur = { ...cur, ...b.data }; }
+      await env.DB.prepare("INSERT OR REPLACE INTO store (id, json) VALUES ('main', ?)").bind(JSON.stringify(cur)).run();
+      return new Response(JSON.stringify({ ok: true, data: cur }), { headers: h });
     }
-
-    return new Response("Method Not Allowed", { status: 405, headers: cors });
-  } catch (err) {
-    return new Response(JSON.stringify({ ok: false, error: err.message }), {
-      status: 200,
-      headers: { ...cors, "Content-Type": "application/json" }
-    });
+  } catch (e) {
+    return new Response(JSON.stringify({ ok: false, error: e.message }), { status: 200, headers: h });
   }
 }
