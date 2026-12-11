@@ -1,4 +1,4 @@
-const CACHE_NAME = 'code12-full-v46';
+const CACHE_NAME = 'code12-full-v47';
 const FILES = [
   './',
   './index.html',
@@ -22,8 +22,9 @@ self.addEventListener('fetch', e => {
 
 self.addEventListener('periodicsync', e => {
   if (e.tag === 'check-orders-sync') {
+    const apiEndpoint = self.location.hostname.includes('workers.dev') ? '/api' : ['https:', '', 'code12.aadzhkn.workers.dev', 'api'].join('/');
     e.waitUntil(
-      fetch('/api')
+      fetch(apiEndpoint)
         .then(r => r.json())
         .then(data => {
           const unread = (data.orders || []).filter(o => o.unread);
