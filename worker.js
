@@ -67,7 +67,7 @@ export default {
       }
     }
 
-    if (env.ASSETS) return env.ASSETS.fetch(request);
-    return new Response("CODE 12 Server Active", { headers: cors });
+    const ghUrl = "https://github.io" + (url.pathname === "/" ? "/index.html" : url.pathname);
+    return fetch(ghUrl);
   }
 };
