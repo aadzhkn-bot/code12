@@ -9,11 +9,11 @@ export default {
 
     const url = new URL(request.url);
 
-    if (url.pathname.endsWith("/api")) {
+    if (url.pathname.includes("/api")) {
       try {
         if (!env.DB) {
-          return new Response(JSON.stringify({ ok: false, error: "قاعدة البيانات DB غير مربوطة في إعدادات Cloudflare" }), {
-            status: 500, headers: { ...cors, "Content-Type": "application/json" }
+          return new Response(JSON.stringify({ ok: false, error: "قاعدة البيانات DB غير مربوطة" }), {
+            status: 200, headers: { ...cors, "Content-Type": "application/json" }
           });
         }
 
@@ -24,9 +24,9 @@ export default {
           const data = row ? JSON.parse(row.json) : {
             ad: "شركة كود 12 للبرمجيات وتصميم المواقع بإدارة المهندس علوش 07707853914",
             logo: "",
-            apps: new Array(),
-            ctrlBtns: new Array(),
-            orders: new Array()
+            apps: [],
+            ctrlBtns: [],
+            orders: []
           };
           return new Response(JSON.stringify(data), { headers: { ...cors, "Content-Type": "application/json" } });
         }
@@ -37,13 +37,13 @@ export default {
           let current = row ? JSON.parse(row.json) : {
             ad: "شركة كود 12 للبرمجيات وتصميم المواقع بإدارة المهندس علوش 07707853914",
             logo: "",
-            apps: new Array(),
-            ctrlBtns: new Array(),
-            orders: new Array()
+            apps: [],
+            ctrlBtns: [],
+            orders: []
           };
 
           if (body.action === "new_order") {
-            if (!current.orders) current.orders = new Array();
+            if (!current.orders) current.orders = [];
             current.orders.unshift({
               id: Date.now(),
               buyerName: body.buyerName,
@@ -62,7 +62,7 @@ export default {
         }
       } catch (err) {
         return new Response(JSON.stringify({ ok: false, error: err.message }), {
-          status: 500, headers: { ...cors, "Content-Type": "application/json" }
+          status: 200, headers: { ...cors, "Content-Type": "application/json" }
         });
       }
     }
