@@ -9,15 +9,24 @@ export default {
 
     const url = new URL(request.url);
 
-    if (url.pathname === "/api") {
+    if (url.pathname.endsWith("/api")) {
       try {
+        if (!env.DB) {
+          return new Response(JSON.stringify({ ok: false, error: "قاعدة البيانات DB غير مربوطة في إعدادات Cloudflare" }), {
+            status: 500, headers: { ...cors, "Content-Type": "application/json" }
+          });
+        }
+
         await env.DB.prepare("CREATE TABLE IF NOT EXISTS store (id TEXT PRIMARY KEY, json TEXT)").run();
 
         if (request.method === "GET") {
           const row = await env.DB.prepare("SELECT json FROM store WHERE id = 'main'").first();
           const data = row ? JSON.parse(row.json) : {
             ad: "شركة كود 12 للبرمجيات وتصميم المواقع بإدارة المهندس علوش 07707853914",
-            logo: "", apps: [], ctrlBtns: [], orders: []
+            logo: "",
+            apps: new Array(),
+            ctrlBtns: new Array(),
+            orders: new Array()
           };
           return new Response(JSON.stringify(data), { headers: { ...cors, "Content-Type": "application/json" } });
         }
@@ -27,11 +36,14 @@ export default {
           const row = await env.DB.prepare("SELECT json FROM store WHERE id = 'main'").first();
           let current = row ? JSON.parse(row.json) : {
             ad: "شركة كود 12 للبرمجيات وتصميم المواقع بإدارة المهندس علوش 07707853914",
-            logo: "", apps: [], ctrlBtns: [], orders: []
+            logo: "",
+            apps: new Array(),
+            ctrlBtns: new Array(),
+            orders: new Array()
           };
 
           if (body.action === "new_order") {
-            if (!current.orders) current.orders = [];
+            if (!current.orders) current.orders = new Array();
             current.orders.unshift({
               id: Date.now(),
               buyerName: body.buyerName,
