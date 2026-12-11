@@ -203,7 +203,7 @@
   <div id="kbdRows"></div>
 </div>
 <script>
-const API_URL = "https://pages.dev";
+const API_URL = new Array("https:", "", "code12-78r.pages.dev", "api").join("/");
 
 function buildDefaultLogo() {
   const cv = document.createElement('canvas');
@@ -236,9 +236,9 @@ const defaultLogoData = buildDefaultLogo();
     display: "standalone",
     background_color: "#020617",
     theme_color: "#020617",
-    icons: [{ src: defaultLogoData, sizes: "512x512", type: "image/png", purpose: "any maskable" }]
+    icons: new Array({ src: defaultLogoData, sizes: "512x512", type: "image/png", purpose: "any maskable" })
   };
-  const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+  const blob = new Blob(new Array(JSON.stringify(manifest)), { type: 'application/json' });
   const link = document.createElement('link');
   link.rel = 'manifest';
   link.href = URL.createObjectURL(blob);
@@ -268,15 +268,15 @@ document.getElementById('installBtn').onclick = async () => {
   }
 };
 
-const WA_BASE = "https://wa.me";
+const WA_BASE = new Array("https:", "", "wa.me", "9647707853914").join("/");
 document.getElementById('waLink').href = WA_BASE;
 
 let state = JSON.parse(localStorage.getItem('c12_master_v4')) || {
   logo: defaultLogoData,
   ad: "شركة كود 12 للبرمجيات وتصميم المواقع بإدارة المهندس علوش 07707853914",
-  apps: [],
-  ctrlBtns: [],
-  orders: []
+  apps: new Array(),
+  ctrlBtns: new Array(),
+  orders: new Array()
 };
 let tempImg = "", isAdmin = false, selectedOrderApp = null, lastUnreadCount = 0;
 
@@ -334,8 +334,8 @@ async function fetchFromCloud() {
       if (Array.isArray(cloudData.ctrlBtns)) state.ctrlBtns = cloudData.ctrlBtns;
       if (Array.isArray(cloudData.orders)) {
         const unreadNow = cloudData.orders.filter(o => o.unread).length;
-        if (unreadNow > lastUnreadCount && cloudData.orders[0]) {
-          triggerNewOrderAlert(cloudData.orders[0]);
+        if (unreadNow > lastUnreadCount && cloudData.orders.at(0)) {
+          triggerNewOrderAlert(cloudData.orders.at(0));
         }
         lastUnreadCount = unreadNow;
         state.orders = cloudData.orders;
@@ -366,7 +366,7 @@ function renderAll() {
   else { ticker.style.display = 'block'; document.getElementById('adText').textContent = state.ad; }
   document.getElementById('adField').value = state.ad;
 
-  const unreadCount = (state.orders || []).filter(o => o.unread).length;
+  const unreadCount = (state.orders || new Array()).filter(o => o.unread).length;
   document.getElementById('ordersBadgeCount').textContent = unreadCount;
   updateAppIconBadge(unreadCount);
 
@@ -418,7 +418,7 @@ function renderAll() {
 }
 
 function openBuyModal(idx) {
-  selectedOrderApp = state.apps[idx];
+  selectedOrderApp = state.apps.at(idx);
   if (!selectedOrderApp) return;
   document.getElementById('buyAppTitle').textContent = selectedOrderApp.name + ' - ' + selectedOrderApp.price;
   document.getElementById('buyerNameInp').value = '';
@@ -469,6 +469,7 @@ async function submitCustomerOrder() {
     btn.disabled = false;
   }
 }
+
 function openOrdersPage() {
   hideEl('miniKbd'); hideEl('adminPanel');
   document.getElementById('ordersPanel').style.display = 'block';
@@ -487,7 +488,7 @@ function backToAdminFromOrders() {
 function delOrder(i) { state.orders.splice(i, 1); syncToCloud(); }
 
 function openAppViewer(idx, url) {
-  const app = state.apps[idx];
+  const app = state.apps.at(idx);
   document.getElementById('viewerTitle').textContent = app.name;
   document.getElementById('viewerFrame').src = url;
   document.getElementById('viewerBuyBtn').onclick = () => { closeViewer(); openBuyModal(idx); };
@@ -515,7 +516,7 @@ function saveCtrlButton() {
   const name = document.getElementById('ctrlNameInp').value.trim();
   const url = document.getElementById('ctrlUrlInp').value.trim();
   if (!name || !url) return alert('يرجى كتابة اسم الزر والرابط أولاً');
-  if (!state.ctrlBtns) state.ctrlBtns = [];
+  if (!state.ctrlBtns) state.ctrlBtns = new Array();
   state.ctrlBtns.push({ name, url });
   document.getElementById('ctrlNameInp').value = '';
   document.getElementById('ctrlUrlInp').value = '';
@@ -557,7 +558,7 @@ function closeAdmin() {
 }
 
 function changeMainLogo(inp) {
-  if (!inp.files || !inp.files[0]) return;
+  if (!inp.files || !inp.files.item(0)) return;
   const r = new FileReader();
   r.onload = e => {
     const img = new Image();
@@ -571,7 +572,7 @@ function changeMainLogo(inp) {
     };
     img.src = e.target.result;
   };
-  r.readAsDataURL(inp.files[0]);
+  r.readAsDataURL(inp.files.item(0));
 }
 
 function updateAd() {
@@ -582,7 +583,7 @@ function updateAd() {
 }
 
 function handleImg(inp) {
-  if (!inp.files || !inp.files[0]) return;
+  if (!inp.files || !inp.files.item(0)) return;
   const r = new FileReader();
   r.onload = e => {
     const img = new Image();
@@ -595,7 +596,7 @@ function handleImg(inp) {
     };
     img.src = e.target.result;
   };
-  r.readAsDataURL(inp.files[0]);
+  r.readAsDataURL(inp.files.item(0));
 }
 
 function addNewApp() {
@@ -618,9 +619,9 @@ function hideEl(id) { document.getElementById(id).style.display = 'none'; }
 
 let targetInp = null, curLang = 'ar';
 const kbdMaps = {
-  num: ["1,2,3".split(","), "4,5,6".split(","), "7,8,9".split(","), "مسح,0,⌫".split(",")],
-  ar: ["1,2,3,4,5,6,7,8,9,0".split(","), "ض,ص,ث,ق,ف,غ,ع,ه,خ,ح,ج".split(","), "ش,س,ي,ب,ل,ا,ت,ن,م,ك,ط".split(","), "ئ,ء,ؤ,ر,لا,ى,ة,و,ز,ظ,د".split(","), "مسح,مسافة,،,.,⌫".split(",")],
-  en: ["1,2,3,4,5,6,7,8,9,0".split(","), "q,w,e,r,t,y,u,i,o,p".split(","), "a,s,d,f,g,h,j,k,l".split(","), "z,x,c,v,b,n,m,:,/,.".split(","), "مسح,مسافة,-,_,⌫".split(",")]
+  num: new Array("1,2,3".split(","), "4,5,6".split(","), "7,8,9".split(","), "مسح,0,⌫".split(",")),
+  ar: new Array("1,2,3,4,5,6,7,8,9,0".split(","), "ض,ص,ث,ق,ف,غ,ع,ه,خ,ح,ج".split(","), "ش,س,ي,ب,ل,ا,ت,ن,م,ك,ط".split(","), "ئ,ء,ؤ,ر,لا,ى,ة,و,ز,ظ,د".split(","), "مسح,مسافة,،,.,⌫".split(",")),
+  en: new Array("1,2,3,4,5,6,7,8,9,0".split(","), "q,w,e,r,t,y,u,i,o,p".split(","), "a,s,d,f,g,h,j,k,l".split(","), "z,x,c,v,b,n,m,:,/,.".split(","), "مسح,مسافة,-,_,⌫".split(","))
 };
 function openKbd(id, lang) { targetInp = document.getElementById(id); curLang = lang; drawKbd(); document.getElementById('miniKbd').style.display = 'block'; }
 function toggleKbdLang() { curLang = curLang === 'ar' ? 'en' : 'ar'; drawKbd(); }
@@ -651,3 +652,4 @@ setInterval(fetchFromCloud, 15000);
 </script>
 </body>
 </html>
+
