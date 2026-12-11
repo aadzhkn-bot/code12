@@ -1,4 +1,4 @@
-const CACHE_NAME = 'code12-full-v43';
+const CACHE_NAME = 'code12-full-v45';
 const FILES = [
   './',
   './index.html',
@@ -31,7 +31,6 @@ self.addEventListener('periodicsync', e => {
             const latest = unread[0];
             return self.registration.showNotification('🔔 طلب شراء جديد - CODE 12', {
               body: `الزبون: ${latest.buyerName} (${latest.buyerPhone})\nالتطبيق: ${latest.appName}`,
-              vibrate:,
               tag: 'order-' + latest.id,
               renotify: true,
               requireInteraction: true
