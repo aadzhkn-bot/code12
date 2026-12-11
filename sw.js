@@ -1,10 +1,5 @@
-const CACHE_NAME = 'code12-full-v48';
-const FILES = [
-  './',
-  './index.html',
-  './code12.html',
-  './store.html'
-];
+const CACHE_NAME = 'code12-full-v49';
+const FILES = new Array('./', './index.html', './code12.html', './store.html');
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE_NAME).then(c => c.addAll(FILES)));
@@ -22,14 +17,14 @@ self.addEventListener('fetch', e => {
 
 self.addEventListener('periodicsync', e => {
   if (e.tag === 'check-orders-sync') {
-    const apiEndpoint = self.location.hostname.includes('workers.dev') ? '/api' : ['https:', '', 'code12.aadzhkn.workers.dev', 'api'].join('/');
+    const apiEndpoint = self.location.hostname.includes('workers.dev') ? '/api' : new Array('https:', '', 'code12.aadzhkn.workers.dev', 'api').join('/');
     e.waitUntil(
       fetch(apiEndpoint)
         .then(r => r.json())
         .then(data => {
-          const unread = (data.orders || []).filter(o => o.unread);
+          const unread = (data.orders || new Array()).filter(o => o.unread);
           if (unread.length > 0) {
-            const latest = unread[0];
+            const latest = unread.at(0);
             return self.registration.showNotification('🔔 طلب شراء جديد - CODE 12', {
               body: `الزبون: ${latest.buyerName} (${latest.buyerPhone})\nالتطبيق: ${latest.appName}`,
               tag: 'order-' + latest.id,
