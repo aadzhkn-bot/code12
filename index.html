@@ -221,7 +221,7 @@
   <div id="kbdRows"></div>
 </div>
 <script>
-const API_URL = "/api";
+const API_URL = window.location.hostname.includes("workers.dev") ? "/api" : ["https:", "", "code12.aadzhkn.workers.dev", "api"].join("/");
 
 function buildDefaultLogo() {
   const cv = document.createElement('canvas');
