@@ -1,4 +1,4 @@
-const CACHE_NAME = 'code12-full-v42';
+const CACHE_NAME = 'code12-full-v43';
 const FILES = [
   './',
   './index.html',
