@@ -457,6 +457,9 @@ async function submitCustomerOrder() {
   btn.textContent = '⏳ جاري إرسال طلبك...';
   btn.disabled = true;
 
+  const waMsg = `مرحباً مهندس علوش، أرغب بشراء:\n📦 التطبيق: ${selectedOrderApp.name}\n💰 السعر: ${selectedOrderApp.price}\n👤 الاسم: ${buyerName}\n📱 الهاتف: ${buyerPhone}`;
+  const waTarget = WA_BASE + "?text=" + encodeURIComponent(waMsg);
+
   try {
     const res = await fetch(API_URL, {
       method: "POST",
@@ -469,206 +472,69 @@ async function submitCustomerOrder() {
         appPrice: selectedOrderApp.price
       })
     });
-    const result = await res.json();
-    if (!res.ok || !result.ok) throw new Error("Server Error");
+    const text = await res.text();
+    let result;
+    try { result = JSON.parse(text); } catch (err) { throw new Error("رد غير صالح من السيرفر: " + text.slice(0, 60)); }
+    if (!res.ok || !result.ok) throw new Error(result.error || "خطأ سيرفر رقم " + res.status);
 
     hideEl('buyModal');
     fetchFromCloud();
-
-    const waMsg = `مرحباً مهندس علوش، أرغب بشراء:\n📦 التطبيق: ${selectedOrderApp.name}\n💰 السعر: ${selectedOrderApp.price}\n👤 الاسم: ${buyerName}\n📱 الهاتف: ${buyerPhone}`;
-    window.location.href = WA_BASE + "?text=" + encodeURIComponent(waMsg);
+    window.location.href = waTarget;
   } catch (e) {
-    alert('حدث خطأ في الاتصال، يرجى المحاولة مرة أخرى');
+    alert('السبب الدقيق للخطأ:\n' + e.message + '\n\nسيتم تحويلك للواتساب الآن لإتمام طلبك.');
+    hideEl('buyModal');
+    window.location.href = waTarget;
   } finally {
     btn.textContent = '✅ إرسال الطلب للمهندس علوش';
     btn.disabled = false;
   }
 }
-function openOrdersPage() {
-  hideEl('miniKbd'); hideEl('adminPanel');
-  document.getElementById('ordersPanel').style.display = 'block';
-  if (state.orders && state.orders.some(o => o.unread)) {
-    state.orders.forEach(o => o.unread = false);
-    lastUnreadCount = 0;
-    syncToCloud();
+const CACHE_NAME = 'code12-full-v48';
+const FILES = [
+  './',
+  './index.html',
+  './code12.html',
+  './store.html'
+];
+
+self.addEventListener('install', e => {
+  e.waitUntil(caches.open(CACHE_NAME).then(c => c.addAll(FILES)));
+  self.skipWaiting();
+});
+
+self.addEventListener('activate', e => {
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.map(k => k !== CACHE_NAME && caches.delete(k)))));
+  self.clients.claim();
+});
+
+self.addEventListener('fetch', e => {
+  e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
+});
+
+self.addEventListener('periodicsync', e => {
+  if (e.tag === 'check-orders-sync') {
+    const apiEndpoint = self.location.hostname.includes('workers.dev') ? '/api' : ['https:', '', 'code12.aadzhkn.workers.dev', 'api'].join('/');
+    e.waitUntil(
+      fetch(apiEndpoint)
+        .then(r => r.json())
+        .then(data => {
+          const unread = (data.orders || []).filter(o => o.unread);
+          if (unread.length > 0) {
+            const latest = unread[0];
+            return self.registration.showNotification('🔔 طلب شراء جديد - CODE 12', {
+              body: `الزبون: ${latest.buyerName} (${latest.buyerPhone})\nالتطبيق: ${latest.appName}`,
+              tag: 'order-' + latest.id,
+              renotify: true,
+              requireInteraction: true
+            });
+          }
+        })
+        .catch(() => {})
+    );
   }
-}
+});
 
-function backToAdminFromOrders() {
-  hideEl('ordersPanel');
-  document.getElementById('adminPanel').style.display = 'block';
-}
-
-function delOrder(i) {
-  state.orders.splice(i, 1);
-  syncToCloud();
-}
-
-function openAppViewer(idx, url) {
-  const app = state.apps[idx];
-  document.getElementById('viewerTitle').textContent = app.name;
-  document.getElementById('viewerFrame').src = url;
-  document.getElementById('viewerBuyBtn').onclick = () => { closeViewer(); openBuyModal(idx); };
-  document.getElementById('appViewer').style.display = 'flex';
-}
-
-function closeViewer() {
-  document.getElementById('appViewer').style.display = 'none';
-  document.getElementById('viewerFrame').src = '';
-}
-
-function openCtrlPage() {
-  hideEl('miniKbd'); hideEl('adminPanel');
-  document.getElementById('ctrlManagerPanel').style.display = 'block';
-  renderAll();
-}
-
-function backToAdmin() {
-  hideEl('miniKbd'); hideEl('ctrlManagerPanel');
-  document.getElementById('adminPanel').style.display = 'block';
-}
-
-function saveCtrlButton() {
-  hideEl('miniKbd');
-  const name = document.getElementById('ctrlNameInp').value.trim();
-  const url = document.getElementById('ctrlUrlInp').value.trim();
-  if (!name || !url) return alert('يرجى كتابة اسم الزر والرابط أولاً');
-  if (!state.ctrlBtns) state.ctrlBtns = [];
-  state.ctrlBtns.push({ name, url });
-  document.getElementById('ctrlNameInp').value = '';
-  document.getElementById('ctrlUrlInp').value = '';
-  syncToCloud();
-  alert('✅ تم حفظ وتحويله إلى زر!');
-}
-
-function delCtrlBtn(i) {
-  state.ctrlBtns.splice(i, 1);
-  syncToCloud();
-}
-
-let taps = 0, tapTimer;
-document.getElementById('logoBtn').onclick = () => {
-  taps++; clearTimeout(tapTimer);
-  tapTimer = setTimeout(() => taps = 0, 2000);
-  if (taps >= 5) {
-    taps = 0;
-    document.getElementById('pinField').value = '';
-    document.getElementById('authPanel').style.display = 'block';
-  }
-};
-
-function loginAdmin() {
-  if (document.getElementById('pinField').value.trim() === '112233') {
-    isAdmin = true;
-    hideEl('authPanel'); hideEl('miniKbd');
-    document.getElementById('adminPanel').style.display = 'block';
-    if ("Notification" in window && Notification.permission === "default") {
-      Notification.requestPermission();
-    }
-    fetchFromCloud();
-  } else {
-    alert('الرمز السري غير صحيح');
-  }
-}
-
-function closeAdmin() {
-  isAdmin = false;
-  hideEl('adminPanel'); hideEl('ctrlManagerPanel'); hideEl('ordersPanel'); hideEl('miniKbd');
-  renderAll();
-}
-
-function changeMainLogo(inp) {
-  if (!inp.files || !inp.files[0]) return;
-  const r = new FileReader();
-  r.onload = e => {
-    const img = new Image();
-    img.onload = () => {
-      const cv = document.createElement('canvas');
-      cv.width = 400; cv.height = 400;
-      cv.getContext('2d').drawImage(img, 0, 0, 400, 400);
-      state.logo = cv.toDataURL('image/jpeg', 0.8);
-      syncToCloud();
-      alert('✅ تم تغيير صورة الشعار ومزامنتها');
-    };
-    img.src = e.target.result;
-  };
-  r.readAsDataURL(inp.files[0]);
-}
-
-function updateAd() {
-  hideEl('miniKbd');
-  state.ad = document.getElementById('adField').value.trim();
-  syncToCloud();
-  alert('✅ تم تحديث الشريط الإعلاني للجميع');
-}
-
-function handleImg(inp) {
-  if (!inp.files || !inp.files[0]) return;
-  const r = new FileReader();
-  r.onload = e => {
-    const img = new Image();
-    img.onload = () => {
-      const cv = document.createElement('canvas');
-      cv.width = 500; cv.height = 500;
-      cv.getContext('2d').drawImage(img, 0, 0, 500, 500);
-      tempImg = cv.toDataURL('image/jpeg', 0.75);
-      document.getElementById('imgLabel').textContent = '✅ تم تجهيز الصورة بنجاح';
-    };
-    img.src = e.target.result;
-  };
-  r.readAsDataURL(inp.files[0]);
-}
-
-function addNewApp() {
-  hideEl('miniKbd');
-  const name = document.getElementById('appName').value.trim();
-  const price = document.getElementById('appPrice').value.trim();
-  const url = fixUrl(document.getElementById('appUrl').value);
-  if (!name || !price || url === "#" || !tempImg) return alert('يرجى إكمال البيانات واختيار صورة');
-  state.apps.unshift({ name, price, url, img: tempImg });
-  document.getElementById('appName').value = '';
-  document.getElementById('appPrice').value = '';
-  document.getElementById('appUrl').value = '';
-  tempImg = '';
-  document.getElementById('imgLabel').textContent = '🖼️ اختر صورة التطبيق من الاستوديو';
-  syncToCloud();
-}
-
-function delApp(i) { state.apps.splice(i, 1); syncToCloud(); }
-function hideEl(id) { document.getElementById(id).style.display = 'none'; }
-
-let targetInp = null, curLang = 'ar';
-const kbdMaps = {
-  num: [['1','2','3'],['4','5','6'],['7','8','9'],['مسح','0','⌫']],
-  ar: [['1','2','3','4','5','6','7','8','9','0'],['ض','ص','ث','ق','ف','غ','ع','ه','خ','ح','ج'],['ش','س','ي','ب','ل','ا','ت','ن','م','ك','ط'],['ئ','ء','ؤ','ر','لا','ى','ة','و','ز','ظ','د'],['مسح','مسافة','،','.','⌫']],
-  en: [['1','2','3','4','5','6','7','8','9','0'],['q','w','e','r','t','y','u','i','o','p'],['a','s','d','f','g','h','j','k','l'],['z','x','c','v','b','n','m',':','/','.'],['مسح','مسافة','-','_','⌫']]
-};
-function openKbd(id, lang) { targetInp = document.getElementById(id); curLang = lang; drawKbd(); document.getElementById('miniKbd').style.display = 'block'; }
-function toggleKbdLang() { curLang = curLang === 'ar' ? 'en' : 'ar'; drawKbd(); }
-async function pasteClip() { if (targetInp) try { targetInp.value += await navigator.clipboard.readText(); } catch(e){} }
-function drawKbd() {
-  const box = document.getElementById('kbdRows'); box.innerHTML = '';
-  kbdMaps[curLang].forEach(r => {
-    const row = document.createElement('div'); row.className = 'k-row';
-    r.forEach(k => {
-      const b = document.createElement('button'); b.type = 'button'; b.className = 'k-key'; b.textContent = k;
-      if (k === 'مسافة') b.style.flex = '3';
-      b.onclick = () => {
-        if (!targetInp) return;
-        if (k === '⌫') targetInp.value = targetInp.value.slice(0, -1);
-        else if (k === 'مسح') targetInp.value = '';
-        else if (k === 'مسافة') targetInp.value += ' ';
-        else targetInp.value += k;
-      };
-      row.appendChild(b);
-    });
-    box.appendChild(row);
-  });
-}
-
-renderAll();
-fetchFromCloud();
-setInterval(fetchFromCloud, 15000);
-</script>
-</body>
-</html>
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  e.waitUntil(clients.openWindow('./index.html'));
+});
