@@ -72,7 +72,7 @@
 
 <header>
   <button id="installBtn" class="install-banner">📲 تثبيت تطبيق CODE 12 على جهازك</button>
-  <div id="logoBtn" class="hero-ring" title="اضغط 5 مرات للإدارة">
+  <div id="logoBtn" class="hero-ring" title="CODE 12">
     <img id="heroLogoImg" class="hero-img" alt="Code 12 Company">
   </div>
   <div class="brand-title">CODE 12 COMPANY</div>
@@ -117,13 +117,15 @@
     <input type="text" id="editAppUrl" class="inp" placeholder="رابط التطبيق">
     <button type="button" class="kbd-trigger" onclick="openKbd('editAppUrl','en')">⌨️</button>
   </div>
+  <label for="editAppImgFile" class="file-drop" id="editImgLabel" style="border-color:var(--amber); color:var(--amber);">🖼️ تغيير صورة التطبيق (اختياري)</label>
+  <input type="file" id="editAppImgFile" accept="image/*" style="display:none" onchange="handleEditImg(this)">
   <button onclick="saveEditedApp()" class="btn btn-amber" style="width:100%; padding:13px;">💾 حفظ التعديلات</button>
 </div>
 
 <div id="authPanel" class="panel" style="max-width:380px; text-align:center;">
   <h3 style="color:var(--cyan); margin-bottom:12px;">🔐 دخول الإدارة</h3>
   <div class="inp-wrap">
-    <input type="text" id="pinField" class="inp" style="text-align:center;" placeholder="اكتب الرمز السري (112233)">
+    <input type="password" id="pinField" class="inp" style="text-align:center;" placeholder="أدخل الرمز السري للإدارة">
     <button type="button" class="kbd-trigger" onclick="openKbd('pinField','num')">⌨️</button>
   </div>
   <div style="display:flex; gap:8px;">
@@ -322,7 +324,7 @@ let state = JSON.parse(localStorage.getItem('c12_master_v4')) || {
   ctrlBtns: new Array(),
   orders: new Array()
 };
-let tempImg = "", isAdmin = false, selectedOrderApp = null, editingAppIdx = -1, lastUnreadCount = 0;
+let tempImg = "", editTempImg = "", isAdmin = false, selectedOrderApp = null, editingAppIdx = -1, lastUnreadCount = 0;
 
 function getWaUrl() {
   let p = (state.phone || "07707853914").replace(/\D/g, "");
@@ -465,7 +467,7 @@ function renderAll() {
 
   const grid = document.getElementById('appsGrid');
   if (state.apps.length === 0) {
-    grid.innerHTML = '<div style="grid-column:1/-1; text-align:center; color:#64748b; padding:50px 15px; background:#0f172a; border-radius:16px; border:1px dashed #334155;">المعرض جاهز.<br><br>اضغط <b>5 مرات</b> على الشعار الدائري بالأعلى لفتح الإدارة.</div>';
+    grid.innerHTML = '<div style="grid-column:1/-1; text-align:center; color:#64748b; padding:50px 15px; background:#0f172a; border-radius:16px; border:1px dashed #334155;">المعرض جاهز.<br><br>اضغط <b>7 مرات</b> على الشعار الدائري بالأعلى لفتح الإدارة.</div>';
     return;
   }
   grid.innerHTML = '';
@@ -534,10 +536,29 @@ async function submitCustomerOrder() {
     btn.disabled = false;
   }
 }
+function handleEditImg(inp) {
+  if (!inp.files || !inp.files.item(0)) return;
+  const r = new FileReader();
+  r.onload = e => {
+    const img = new Image();
+    img.onload = () => {
+      const cv = document.createElement('canvas');
+      cv.width = 500; cv.height = 500;
+      cv.getContext('2d').drawImage(img, 0, 0, 500, 500);
+      editTempImg = cv.toDataURL('image/jpeg', 0.75);
+      document.getElementById('editImgLabel').textContent = '✅ تم تجهيز الصورة الجديدة بنجاح';
+    };
+    img.src = e.target.result;
+  };
+  r.readAsDataURL(inp.files.item(0));
+}
+
 function openEditApp(idx) {
   const app = state.apps.at(idx);
   if (!app) return;
   editingAppIdx = idx;
+  editTempImg = "";
+  document.getElementById('editImgLabel').textContent = '🖼️ تغيير صورة التطبيق (اختياري)';
   document.getElementById('editAppName').value = app.name || '';
   document.getElementById('editAppPrice').value = app.price || '';
   document.getElementById('editAppDesc').value = app.desc || '';
@@ -558,10 +579,12 @@ function saveEditedApp() {
   state.apps.at(editingAppIdx).price = price;
   state.apps.at(editingAppIdx).desc = desc;
   state.apps.at(editingAppIdx).url = url;
+  if (editTempImg) state.apps.at(editingAppIdx).img = editTempImg;
   editingAppIdx = -1;
+  editTempImg = "";
   hideEl('editAppModal');
   syncToCloud();
-  alert('✅ تم حفظ التعديلات ومزامنتها فوراً');
+  alert('✅ تم حفظ التعديلات والصورة ومزامنتها فوراً');
 }
 
 function openOrdersPage() {
@@ -620,11 +643,11 @@ function saveCtrlButton() {
 
 function delCtrlBtn(i) { state.ctrlBtns.splice(i, 1); syncToCloud(); }
 
-let taps = 0, tapTimer;
+let taps = 0, tapTimer, failCount = 0, lockUntil = 0;
 document.getElementById('logoBtn').onclick = () => {
   taps++; clearTimeout(tapTimer);
   tapTimer = setTimeout(() => taps = 0, 2000);
-  if (taps >= 5) {
+  if (taps >= 7) {
     taps = 0;
     document.getElementById('pinField').value = '';
     document.getElementById('authPanel').style.display = 'block';
@@ -632,7 +655,11 @@ document.getElementById('logoBtn').onclick = () => {
 };
 
 function loginAdmin() {
+  if (Date.now() < lockUntil) {
+    return alert('⛔ تم قفل الدخول مؤقتاً لكثرة المحاولات الخاطئة، انتظر دقيقة.');
+  }
   if (document.getElementById('pinField').value.trim() === '112233') {
+    failCount = 0;
     isAdmin = true;
     hideEl('authPanel'); hideEl('miniKbd');
     document.getElementById('adminPanel').style.display = 'block';
@@ -641,7 +668,16 @@ function loginAdmin() {
     }
     fetchFromCloud();
   } else {
-    alert('الرمز السري غير صحيح');
+    failCount++;
+    document.getElementById('pinField').value = '';
+    if (failCount >= 3) {
+      lockUntil = Date.now() + 60000;
+      failCount = 0;
+      hideEl('authPanel');
+      alert('⛔ تم قفل لوحة الإدارة لمدة دقيقة واحدة بسبب 3 محاولات خاطئة!');
+    } else {
+      alert('❌ الرمز السري غير صحيح (المحاولة ' + failCount + ' من 3)');
+    }
   }
 }
 
